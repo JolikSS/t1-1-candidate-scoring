@@ -1,0 +1,3040 @@
+{
+  "schema_version": "skill-upload-evaluation-v1",
+  "backend": "regex",
+  "parser_version": "vacancy-rules-3.0",
+  "discover_unknown": true,
+  "discover_phrases": false,
+  "code_sha256": {
+    "Parser/__init__.py": "c45ce4df3c54f6f4038ddc11a8a601dbd4a07b8f062af92d3df85f4452e112fc",
+    "Parser/__main__.py": "a46aa511b778b8345ef755aeaed77bb54dcd8b0e6133e736444a562095c80c52",
+    "Parser/document_structure.py": "7f41156b9dc4be02344dfb61364a9a28eeee26f46d4cea67929d4595d29a1eb9",
+    "Parser/parse_resume_context.py": "4b214067d0a11990f0cf0441ce44f15c4e4d0aea7d4b3437c3ac55a8a5a519da",
+    "Parser/parse_vacancies.py": "bcbededf76a211ef908e05836aefb45626a8ceb34b8a986f264c098ca5d0132b",
+    "Parser/resume_parser.py": "b9cdbc8045b08bde61f489819cf5b3b95265a26d0fe92685fe32c256ede5a867",
+    "Parser/resume_pdf.py": "e92d612b9cc555ae42e9ecc417005b8f46b7e78abba6bed8c94ce01032e29d4b",
+    "Parser/resume_skill_matching.py": "8d63d0ac95a25d28adbd1146748d30803d2d156d8bb4c14a80d35dc8c4b06c22",
+    "Parser/resume_skill_normalization.py": "4f2b55115bd53137aa2b6f2adce2ddf9897013a0db3459f0fe3b7af1f6a46864",
+    "Parser/resume_spacy_context.py": "94747f3aa9cc021d75b5cd43be3df730b3254a5a633071e2c30abf71aac24642",
+    "Parser/skill_evaluation.py": "374a55b4cdfd76fdf612ac4afebeea58ce55f9daa638da36eaa2ee3cc5de4af9",
+    "Parser/vacancy_context.py": "34733576bf22a013e5462f0c7b6794d9a23a762017332e3c946c698426c87dec",
+    "Parser/vacancy_discovery.py": "192c6d2c0c641461063278adf7071eda193dbfc17bf11a56d969e129f050aa85",
+    "Parser/vacancy_evidence.py": "9897350515cae1c5fd4b8a351fdf506a98034b245e34a9af2d87f6fd11aafd9f",
+    "Parser/vacancy_input.py": "80d356a6b2bf13e11d28fc96d9fe8b9c5f15fd633e78d258686087a3dcf5814c",
+    "Parser/vacancy_ner.py": "0f60339f9797cafa5b6801acca1f11237cc51d859624203e0e0ab35a03cd4258",
+    "Parser/vacancy_parser.py": "6034e59c203a4058a75ab4d298449a6e72ab721cd67b1bff8f2faaa49bbda16c",
+    "Parser/vacancy_phrases.py": "ff2762665e193711343252cfbd8a0895fdba89beaca2840c8ff3b14d0c6d5fed",
+    "Parser/vacancy_requirements.py": "ee00ecf503ca60d0da20a3775d15f88044c1844b21308f0b755231b4c5fd2e77",
+    "scorer/__init__.py": "0632217a101c57aee362bb07de26c4e28a599c9615a130a0a6532e872d320155",
+    "scorer/benchmark.py": "c5c67198b483971e8875bd9b46ca4ed4c382254d0076bcefd5aa481d4042b869",
+    "scorer/calibration_gate.py": "30e03ae3496115a7d1582dd1fa2f42379525242b5ab427d5b06bcb6425b9e46c",
+    "scorer/competency_patterns.py": "faa1ee7f0c08755f458203304d5c60cd0776e0b037ccf2ad343061032f8d3201",
+    "scorer/evaluation.py": "64c92b6b36315807f3d19ee694f5f90488fe803f6c2fd2a42684dd28c26304cb",
+    "scorer/expression_catalog.py": "b5269e57086cb18062870055ebe06a6b72ab54bc5f6eaa789a4bcf08d0d3dba1",
+    "scorer/lemmatization.py": "846407ab5494da9204c5592cc45c719a3b356d466971b90ceffea01114b2190c",
+    "scorer/lexical_skill_matching.py": "ddfa73445689329c8e8aec565fe05b0dc1b48f3073f3dcbe110241783a0634b5",
+    "scorer/professional_expressions.py": "ffba67daafc094f7b7497d39ef7dc2cf4374ef068818f471174934c95e2a1ef3",
+    "scorer/ranking.py": "2a1ddba436e0e2f17325e3e6f933991761ddd020a067fbe54adb6926875dbe2f",
+    "scorer/skill_catalog_extension.py": "0000909a2f0d39c0b02fee12e0b258f9bc91857dcb68942691bd5fac6ea8eaa7",
+    "scorer/skill_matching.py": "c04470f1a8ad8c016bde67cea24d853f16a87134bc3f8d790abc498d897b8493",
+    "scorer/spacy_skill_matching.py": "52782cf31dd32fcfd491f99bb54df44b59d92da8d5f3a0623d486709ee928897",
+    "scorer/text_similarity.py": "d6a75e8d5704597cc447f945a55497a57e7ddaea7c38e05bfd9cb5c2da64b206",
+    "scorer/tfidf_features.py": "6a76c54ee9fafab22b4ea0635d1c8a970c9ca944b1b05d5356aa798dc85640cf",
+    "scorer/weighted_ranking.py": "7dc7f42c61f13091bf2bf749f84075662673bf3c4a5ff56332f5adabf9d896b3"
+  },
+  "catalog_version": "professional-catalog-1.13",
+  "micro_detection": {
+    "tp": 114,
+    "fp": 63,
+    "fn": 75,
+    "precision": 0.6440677966101694,
+    "recall": 0.6031746031746031
+  },
+  "micro_roles": {
+    "tp": 113,
+    "fp": 85,
+    "fn": 76,
+    "precision": 0.5707070707070707,
+    "recall": 0.5978835978835979
+  },
+  "micro_requirements": {
+    "tp": 113,
+    "fp": 33,
+    "fn": 76,
+    "precision": 0.773972602739726,
+    "recall": 0.5978835978835979
+  },
+  "macro_document_recall": 0.6561993888464477,
+  "documents": [
+    {
+      "id": "C01",
+      "kind": "vacancy",
+      "text_sha256": "69aede4bf7061e06e8043a0039a04df00c1c5a027d19fd43939c44a3f5332214",
+      "known_development_document": true,
+      "predicted": [
+        "android",
+        "e-commerce",
+        "ios",
+        "java",
+        "kotlin",
+        "kotlin coroutines",
+        "multiplatform",
+        "proxyman",
+        "windows",
+        "системный дизайн"
+      ],
+      "detection": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 4,
+        "false_positives": [
+          "android",
+          "e-commerce",
+          "java",
+          "multiplatform",
+          "windows"
+        ],
+        "missed_groups": [
+          [
+            "android-разработка"
+          ],
+          [
+            "архитектура по"
+          ],
+          [
+            "анализ и подмена сетевого трафика",
+            "перехват трафика"
+          ],
+          [
+            "kmp",
+            "kotlin multiplatform"
+          ]
+        ],
+        "precision": 0.5,
+        "recall": 0.5555555555555556
+      },
+      "roles": {
+        "context": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "false_positives": [
+            "java",
+            "kotlin"
+          ],
+          "missed_groups": []
+        },
+        "preferred": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 2,
+          "false_positives": [
+            "multiplatform"
+          ],
+          "missed_groups": [
+            [
+              "анализ и подмена сетевого трафика",
+              "перехват трафика"
+            ],
+            [
+              "kmp",
+              "kotlin multiplatform"
+            ]
+          ]
+        },
+        "required": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 2,
+          "false_positives": [
+            "android"
+          ],
+          "missed_groups": [
+            [
+              "android-разработка"
+            ],
+            [
+              "архитектура по"
+            ]
+          ]
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "Android-разработка",
+          "expected": "Android-разработка",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "android-разработка"
+            ]
+          ]
+        },
+        {
+          "reference": "Kotlin",
+          "expected": "Kotlin",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Kotlin Coroutines",
+          "expected": "Kotlin Coroutines",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Архитектура ПО",
+          "expected": "Архитектура ПО",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "архитектура по"
+            ]
+          ]
+        },
+        {
+          "reference": "Системный дизайн | System Design",
+          "expected": "Системный дизайн | System Design",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Анализ и подмена сетевого трафика | Перехват трафика",
+          "expected": "Анализ и подмена сетевого трафика | Перехват трафика",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "анализ и подмена сетевого трафика",
+              "перехват трафика"
+            ]
+          ]
+        },
+        {
+          "reference": "Charles | Proxyman",
+          "expected": "Charles | Proxyman",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "iOS",
+          "expected": "iOS",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Kotlin Multiplatform | KMP",
+          "expected": "Kotlin Multiplatform | KMP",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "kmp",
+              "kotlin multiplatform"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "kind": "vacancy",
+      "text_sha256": "88aab2698028b22e7a573553ce58c89c7a5f9794b8e4ec7ca8ef0477e597aa10",
+      "known_development_document": true,
+      "predicted": [
+        "airflow",
+        "data quality",
+        "data science",
+        "dbt",
+        "docker",
+        "ds",
+        "english",
+        "etl",
+        "git",
+        "hdfs",
+        "hive",
+        "mpp",
+        "python",
+        "spark",
+        "sql",
+        "базы данных",
+        "мониторинг",
+        "ответственность",
+        "принятие решений",
+        "самостоятельность"
+      ],
+      "detection": {
+        "tp": 11,
+        "fp": 9,
+        "fn": 6,
+        "false_positives": [
+          "data quality",
+          "data science",
+          "ds",
+          "etl",
+          "базы данных",
+          "мониторинг",
+          "ответственность",
+          "принятие решений",
+          "самостоятельность"
+        ],
+        "missed_groups": [
+          [
+            "хранение данных"
+          ],
+          [
+            "архитектура данных"
+          ],
+          [
+            "историзация данных"
+          ],
+          [
+            "сбор требований"
+          ],
+          [
+            "формализация требований"
+          ],
+          [
+            "мониторинг etl",
+            "мониторинг процессов etl"
+          ]
+        ],
+        "precision": 0.55,
+        "recall": 0.6470588235294118
+      },
+      "roles": {
+        "preferred": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "required": {
+          "tp": 10,
+          "fp": 4,
+          "fn": 6,
+          "false_positives": [
+            "ds",
+            "etl",
+            "базы данных",
+            "мониторинг"
+          ],
+          "missed_groups": [
+            [
+              "хранение данных"
+            ],
+            [
+              "архитектура данных"
+            ],
+            [
+              "историзация данных"
+            ],
+            [
+              "сбор требований"
+            ],
+            [
+              "формализация требований"
+            ],
+            [
+              "мониторинг etl",
+              "мониторинг процессов etl"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "false_positives": [
+            "data quality",
+            "data science",
+            "etl"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "Хранение данных",
+          "expected": "Хранение данных",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "хранение данных"
+            ]
+          ]
+        },
+        {
+          "reference": "Архитектура данных",
+          "expected": "Архитектура данных",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "архитектура данных"
+            ]
+          ]
+        },
+        {
+          "reference": "Историзация данных",
+          "expected": "Историзация данных",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "историзация данных"
+            ]
+          ]
+        },
+        {
+          "reference": "Сбор требований",
+          "expected": "Сбор требований",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "сбор требований"
+            ]
+          ]
+        },
+        {
+          "reference": "Формализация требований",
+          "expected": "Формализация требований",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "формализация требований"
+            ]
+          ]
+        },
+        {
+          "reference": "Spark",
+          "expected": "Spark",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "MPP базы данных | MPP",
+          "expected": "MPP базы данных | MPP",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Airflow",
+          "expected": "Airflow",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "HDFS",
+          "expected": "HDFS",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Hive",
+          "expected": "Hive",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Python",
+          "expected": "Python",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "SQL",
+          "expected": "SQL",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Git",
+          "expected": "Git",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Docker",
+          "expected": "Docker",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Мониторинг ETL | Мониторинг процессов ETL",
+          "expected": "Мониторинг ETL | Мониторинг процессов ETL",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "мониторинг etl",
+              "мониторинг процессов etl"
+            ]
+          ]
+        },
+        {
+          "reference": "Английский язык | English",
+          "expected": "Английский язык | English",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "dbt",
+          "expected": "dbt",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "kind": "vacancy",
+      "text_sha256": "6406210926c6a25c0f5f08dddbe5c9330bd869d514f73ba2f8a04efdd86eb7f2",
+      "known_development_document": true,
+      "predicted": [
+        "assembler",
+        "c++",
+        "автоматизация",
+        "автоматизация тестирования",
+        "алгоритмы",
+        "отладка",
+        "чтение логов"
+      ],
+      "detection": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 0,
+        "false_positives": [
+          "автоматизация",
+          "автоматизация тестирования",
+          "алгоритмы",
+          "отладка",
+          "чтение логов"
+        ],
+        "missed_groups": [],
+        "precision": 0.2857142857142857,
+        "recall": 1.0
+      },
+      "roles": {
+        "context": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "false_positives": [
+            "автоматизация"
+          ],
+          "missed_groups": []
+        },
+        "preferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "required": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "false_positives": [
+            "автоматизация тестирования",
+            "алгоритмы",
+            "отладка",
+            "чтение логов"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "C++",
+          "expected": "C++",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Assembler | Assembly | Ассемблер",
+          "expected": "Assembler | Assembly | Ассемблер",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "kind": "vacancy",
+      "text_sha256": "49d357fea1adbae6a78495f05fe9446f458aa936aff4145a5656c700011d3795",
+      "known_development_document": true,
+      "predicted": [
+        "analytics",
+        "code review",
+        "composition api",
+        "css",
+        "css grid",
+        "git",
+        "gtmetrix",
+        "highcharts",
+        "highmaps",
+        "html",
+        "javascript",
+        "jquery",
+        "lighthouse",
+        "native",
+        "npm",
+        "nuxt",
+        "seo",
+        "typescript",
+        "vite",
+        "vue",
+        "webpack",
+        "yandex metrica",
+        "yarn",
+        "автоматизация",
+        "адаптивная верстка",
+        "классы",
+        "кроссбраузерная верстка",
+        "ответственность",
+        "принятие решений",
+        "самостоятельность"
+      ],
+      "detection": {
+        "tp": 22,
+        "fp": 6,
+        "fn": 8,
+        "false_positives": [
+          "analytics",
+          "code review",
+          "native",
+          "автоматизация",
+          "классы",
+          "принятие решений"
+        ],
+        "missed_groups": [
+          [
+            "frontend-разработка"
+          ],
+          [
+            "чистый код",
+            "читаемый код"
+          ],
+          [
+            "flexbox"
+          ],
+          [
+            "клиент-серверное взаимодействие"
+          ],
+          [
+            "анализ чужого кода"
+          ],
+          [
+            "исправление ошибок"
+          ],
+          [
+            "оптимизация загрузки страниц",
+            "оптимизация скорости загрузки сайтов"
+          ],
+          [
+            "a/b-тестирование"
+          ]
+        ],
+        "precision": 0.7857142857142857,
+        "recall": 0.7333333333333333
+      },
+      "roles": {
+        "preferred": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 2,
+          "false_positives": [
+            "analytics",
+            "принятие решений"
+          ],
+          "missed_groups": [
+            [
+              "оптимизация загрузки страниц",
+              "оптимизация скорости загрузки сайтов"
+            ],
+            [
+              "a/b-тестирование"
+            ]
+          ]
+        },
+        "required": {
+          "tp": 16,
+          "fp": 2,
+          "fn": 6,
+          "false_positives": [
+            "native",
+            "автоматизация"
+          ],
+          "missed_groups": [
+            [
+              "frontend-разработка"
+            ],
+            [
+              "чистый код",
+              "читаемый код"
+            ],
+            [
+              "flexbox"
+            ],
+            [
+              "клиент-серверное взаимодействие"
+            ],
+            [
+              "анализ чужого кода"
+            ],
+            [
+              "исправление ошибок"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "false_positives": [
+            "code review",
+            "css",
+            "html",
+            "javascript",
+            "адаптивная верстка"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "Frontend-разработка | Фронтенд-разработка",
+          "expected": "Frontend-разработка | Фронтенд-разработка",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "frontend-разработка"
+            ]
+          ]
+        },
+        {
+          "reference": "JavaScript",
+          "expected": "JavaScript",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Читаемый код | Чистый код",
+          "expected": "Читаемый код | Чистый код",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "чистый код",
+              "читаемый код"
+            ]
+          ]
+        },
+        {
+          "reference": "HTML",
+          "expected": "HTML",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "CSS",
+          "expected": "CSS",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Адаптивная вёрстка",
+          "expected": "Адаптивная вёрстка",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Кроссбраузерная вёрстка",
+          "expected": "Кроссбраузерная вёрстка",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Flexbox | CSS Flexbox",
+          "expected": "Flexbox | CSS Flexbox",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "flexbox"
+            ]
+          ]
+        },
+        {
+          "reference": "CSS Grid | Grid",
+          "expected": "CSS Grid | Grid",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Vue.js | Vue 3 | Vue",
+          "expected": "Vue.js | Vue 3 | Vue",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Nuxt.js | Nuxt 4 | Nuxt",
+          "expected": "Nuxt.js | Nuxt 4 | Nuxt",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Composition API",
+          "expected": "Composition API",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "TypeScript",
+          "expected": "TypeScript",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Git",
+          "expected": "Git",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Webpack",
+          "expected": "Webpack",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Vite",
+          "expected": "Vite",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "npm | Yarn",
+          "expected": "npm | Yarn",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Клиент-серверное взаимодействие",
+          "expected": "Клиент-серверное взаимодействие",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "клиент-серверное взаимодействие"
+            ]
+          ]
+        },
+        {
+          "reference": "Анализ чужого кода",
+          "expected": "Анализ чужого кода",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "анализ чужого кода"
+            ]
+          ]
+        },
+        {
+          "reference": "Исправление ошибок",
+          "expected": "Исправление ошибок",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "исправление ошибок"
+            ]
+          ]
+        },
+        {
+          "reference": "Самостоятельность",
+          "expected": "Самостоятельность",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Ответственность",
+          "expected": "Ответственность",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Оптимизация скорости загрузки сайтов | Оптимизация загрузки страниц",
+          "expected": "Оптимизация скорости загрузки сайтов | Оптимизация загрузки страниц",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "оптимизация загрузки страниц",
+              "оптимизация скорости загрузки сайтов"
+            ]
+          ]
+        },
+        {
+          "reference": "Lighthouse | GTmetrix",
+          "expected": "Lighthouse | GTmetrix",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "jQuery",
+          "expected": "jQuery",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Highcharts",
+          "expected": "Highcharts",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Highmaps",
+          "expected": "Highmaps",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "A/B-тестирование",
+          "expected": "A/B-тестирование",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "a/b-тестирование"
+            ]
+          ]
+        },
+        {
+          "reference": "SEO",
+          "expected": "SEO",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Google Analytics | Яндекс Метрика | Yandex Metrica",
+          "expected": "Google Analytics | Яндекс Метрика | Yandex Metrica",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "kind": "vacancy",
+      "text_sha256": "d236b1c4f66147c7c5fb264a33e1456161401c8d958ca27785ee6a497e1f296e",
+      "known_development_document": true,
+      "predicted": [
+        "ci",
+        "code review",
+        "javascript",
+        "react",
+        "rest api",
+        "typescript",
+        "vite",
+        "документирование",
+        "мониторинг",
+        "управление состоянием"
+      ],
+      "detection": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 12,
+        "false_positives": [
+          "документирование",
+          "мониторинг"
+        ],
+        "missed_groups": [
+          [
+            "frontend-разработка"
+          ],
+          [
+            "react hooks"
+          ],
+          [
+            "context api",
+            "react context"
+          ],
+          [
+            "оптимизация рендеринга"
+          ],
+          [
+            "разработка интерфейсов"
+          ],
+          [
+            "линтеры",
+            "линтинг"
+          ],
+          [
+            "форматирование кода",
+            "форматтеры кода"
+          ],
+          [
+            "обработка ошибок"
+          ],
+          [
+            "обработка сетевых состояний"
+          ],
+          [
+            "интеграция аналитики"
+          ],
+          [
+            "мониторинг фронтенда"
+          ],
+          [
+            "документирование решений"
+          ]
+        ],
+        "precision": 0.8,
+        "recall": 0.4
+      },
+      "roles": {
+        "preferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "required": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 12,
+          "false_positives": [
+            "документирование",
+            "мониторинг"
+          ],
+          "missed_groups": [
+            [
+              "frontend-разработка"
+            ],
+            [
+              "react hooks"
+            ],
+            [
+              "context api",
+              "react context"
+            ],
+            [
+              "оптимизация рендеринга"
+            ],
+            [
+              "разработка интерфейсов"
+            ],
+            [
+              "линтеры",
+              "линтинг"
+            ],
+            [
+              "форматирование кода",
+              "форматтеры кода"
+            ],
+            [
+              "обработка ошибок"
+            ],
+            [
+              "обработка сетевых состояний"
+            ],
+            [
+              "интеграция аналитики"
+            ],
+            [
+              "мониторинг фронтенда"
+            ],
+            [
+              "документирование решений"
+            ]
+          ]
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "Frontend-разработка | Фронтенд-разработка",
+          "expected": "Frontend-разработка | Фронтенд-разработка",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "frontend-разработка"
+            ]
+          ]
+        },
+        {
+          "reference": "JavaScript",
+          "expected": "JavaScript",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "TypeScript",
+          "expected": "TypeScript",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "React",
+          "expected": "React",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "React Hooks | Хуки React",
+          "expected": "React Hooks | Хуки React",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "react hooks"
+            ]
+          ]
+        },
+        {
+          "reference": "React Context | Context API",
+          "expected": "React Context | Context API",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "context api",
+              "react context"
+            ]
+          ]
+        },
+        {
+          "reference": "Оптимизация рендеринга",
+          "expected": "Оптимизация рендеринга",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "оптимизация рендеринга"
+            ]
+          ]
+        },
+        {
+          "reference": "Управление состоянием",
+          "expected": "Управление состоянием",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Разработка интерфейсов",
+          "expected": "Разработка интерфейсов",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "разработка интерфейсов"
+            ]
+          ]
+        },
+        {
+          "reference": "Vite",
+          "expected": "Vite",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Линтеры | Линтинг",
+          "expected": "Линтеры | Линтинг",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "линтеры",
+              "линтинг"
+            ]
+          ]
+        },
+        {
+          "reference": "Форматтеры кода | Форматирование кода",
+          "expected": "Форматтеры кода | Форматирование кода",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "форматирование кода",
+              "форматтеры кода"
+            ]
+          ]
+        },
+        {
+          "reference": "CI | Непрерывная интеграция",
+          "expected": "CI | Непрерывная интеграция",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "REST API",
+          "expected": "REST API",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Обработка ошибок",
+          "expected": "Обработка ошибок",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "обработка ошибок"
+            ]
+          ]
+        },
+        {
+          "reference": "Обработка сетевых состояний",
+          "expected": "Обработка сетевых состояний",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "обработка сетевых состояний"
+            ]
+          ]
+        },
+        {
+          "reference": "Интеграция аналитики",
+          "expected": "Интеграция аналитики",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "интеграция аналитики"
+            ]
+          ]
+        },
+        {
+          "reference": "Мониторинг фронтенда",
+          "expected": "Мониторинг фронтенда",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "мониторинг фронтенда"
+            ]
+          ]
+        },
+        {
+          "reference": "Code Review | Ревью кода",
+          "expected": "Code Review | Ревью кода",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Документирование решений",
+          "expected": "Документирование решений",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "документирование решений"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "kind": "vacancy",
+      "text_sha256": "bef96f3b8753428338b819ad9723f8fed91f29ccda0ecbed07f41d44a9296191",
+      "known_development_document": true,
+      "predicted": [
+        "ai-агенты",
+        "api",
+        "basel",
+        "llm",
+        "python",
+        "sql",
+        "автоматизация",
+        "алгоритмы",
+        "анализ данных",
+        "базы данных",
+        "бизнес-процессы",
+        "валидация данных",
+        "генеративный ии",
+        "классы",
+        "коммуникация",
+        "математическая статистика",
+        "машинное обучение",
+        "мониторинг",
+        "переговоры",
+        "статистический анализ",
+        "структуры данных",
+        "управление рисками"
+      ],
+      "detection": {
+        "tp": 15,
+        "fp": 7,
+        "fn": 5,
+        "false_positives": [
+          "автоматизация",
+          "анализ данных",
+          "бизнес-процессы",
+          "валидация данных",
+          "классы",
+          "мониторинг",
+          "переговоры"
+        ],
+        "missed_groups": [
+          [
+            "библиотеки анализа данных"
+          ],
+          [
+            "ведение переговоров"
+          ],
+          [
+            "модельная аналитика"
+          ],
+          [
+            "управление модельным стеком"
+          ],
+          [
+            "разработка ai-агентов"
+          ]
+        ],
+        "precision": 0.6818181818181818,
+        "recall": 0.75
+      },
+      "roles": {
+        "context": {
+          "tp": 0,
+          "fp": 7,
+          "fn": 0,
+          "false_positives": [
+            "ai-агенты",
+            "автоматизация",
+            "бизнес-процессы",
+            "валидация данных",
+            "классы",
+            "машинное обучение",
+            "мониторинг"
+          ],
+          "missed_groups": []
+        },
+        "preferred": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 3,
+          "false_positives": [
+            "бизнес-процессы",
+            "генеративный ии"
+          ],
+          "missed_groups": [
+            [
+              "модельная аналитика"
+            ],
+            [
+              "управление модельным стеком"
+            ],
+            [
+              "разработка ai-агентов"
+            ]
+          ]
+        },
+        "required": {
+          "tp": 13,
+          "fp": 2,
+          "fn": 3,
+          "false_positives": [
+            "анализ данных",
+            "переговоры"
+          ],
+          "missed_groups": [
+            [
+              "библиотеки анализа данных"
+            ],
+            [
+              "ведение переговоров"
+            ],
+            [
+              "генеративные ai-модели",
+              "генеративный ии"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 6,
+          "fn": 0,
+          "false_positives": [
+            "ai-агенты",
+            "автоматизация",
+            "алгоритмы",
+            "бизнес-процессы",
+            "валидация данных",
+            "классы"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "Машинное обучение | Machine Learning | ML",
+          "expected": "Машинное обучение | Machine Learning | ML",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Статистический анализ",
+          "expected": "Статистический анализ",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Математическая статистика",
+          "expected": "Математическая статистика",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Алгоритмы",
+          "expected": "Алгоритмы",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Структуры данных",
+          "expected": "Структуры данных",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "LLM | Большие языковые модели",
+          "expected": "LLM | Большие языковые модели",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Агентные системы",
+          "expected": "Агентные системы",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "API",
+          "expected": "API",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Python",
+          "expected": "Python",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Библиотеки анализа данных",
+          "expected": "Библиотеки анализа данных",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "библиотеки анализа данных"
+            ]
+          ]
+        },
+        {
+          "reference": "SQL",
+          "expected": "SQL",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Базы данных",
+          "expected": "Базы данных",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Управление рисками",
+          "expected": "Управление рисками",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Коммуникабельность",
+          "expected": "Коммуникабельность",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Ведение переговоров",
+          "expected": "Ведение переговоров",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "ведение переговоров"
+            ]
+          ]
+        },
+        {
+          "reference": "Генеративный ИИ | Генеративные AI-модели",
+          "expected": "Генеративный ИИ | Генеративные AI-модели",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Basel",
+          "expected": "Basel",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Модельная аналитика",
+          "expected": "Модельная аналитика",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "модельная аналитика"
+            ]
+          ]
+        },
+        {
+          "reference": "Управление модельным стеком",
+          "expected": "Управление модельным стеком",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "управление модельным стеком"
+            ]
+          ]
+        },
+        {
+          "reference": "Разработка AI-агентов",
+          "expected": "Разработка AI-агентов",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "разработка ai-агентов"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "kind": "vacancy",
+      "text_sha256": "c6ef84dbd317a2f91d646c507dd2f04cbcf66f6c715bb91b082c0112122d069d",
+      "known_development_document": true,
+      "predicted": [
+        "a11y",
+        "agile",
+        "code review",
+        "context api",
+        "dayjs",
+        "dnd-kit",
+        "figma",
+        "flow",
+        "jest",
+        "layout",
+        "lucide",
+        "monaco-editor",
+        "nps",
+        "orama",
+        "python",
+        "radix-ui",
+        "react",
+        "react testing library",
+        "rest api",
+        "scrum",
+        "sketch",
+        "tailwind css",
+        "tauri",
+        "tauri-apps",
+        "ui",
+        "unit testing",
+        "ux/ui",
+        "web accessibility",
+        "websocket",
+        "xyflow",
+        "zustand",
+        "автоматизация",
+        "верстка",
+        "кеширование",
+        "коммуникация",
+        "метрики",
+        "мониторинг",
+        "обработка ошибок",
+        "функции"
+      ],
+      "detection": {
+        "tp": 22,
+        "fp": 13,
+        "fn": 14,
+        "false_positives": [
+          "code review",
+          "dayjs",
+          "flow",
+          "layout",
+          "monaco-editor",
+          "tauri-apps",
+          "ui",
+          "ux/ui",
+          "автоматизация",
+          "верстка",
+          "метрики",
+          "мониторинг",
+          "функции"
+        ],
+        "missed_groups": [
+          [
+            "функциональные компоненты react"
+          ],
+          [
+            "react hooks"
+          ],
+          [
+            "оптимизация рендеринга"
+          ],
+          [
+            "форматы данных"
+          ],
+          [
+            "интеграция с backend",
+            "интеграция фронтенда с бэкендом"
+          ],
+          [
+            "retry",
+            "повторные запросы"
+          ],
+          [
+            "monaco editor"
+          ],
+          [
+            "day.js"
+          ],
+          [
+            "ui-киты",
+            "дизайн-системы",
+            "разработка дизайн-систем"
+          ],
+          [
+            "ux-метрики",
+            "ux/ui-метрики"
+          ],
+          [
+            "auto layout"
+          ],
+          [
+            "компоненты и вариации в дизайне"
+          ],
+          [
+            "ux-исследования",
+            "пользовательские исследования",
+            "юзабилити-тестирование"
+          ],
+          [
+            "инклюзивный дизайн"
+          ]
+        ],
+        "precision": 0.6285714285714286,
+        "recall": 0.6111111111111112
+      },
+      "roles": {
+        "context": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "false_positives": [
+            "автоматизация",
+            "функции"
+          ],
+          "missed_groups": []
+        },
+        "preferred": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "false_positives": [],
+          "missed_groups": [
+            [
+              "ux-исследования",
+              "пользовательские исследования",
+              "юзабилити-тестирование"
+            ],
+            [
+              "инклюзивный дизайн"
+            ]
+          ]
+        },
+        "required": {
+          "tp": 19,
+          "fp": 8,
+          "fn": 12,
+          "false_positives": [
+            "dayjs",
+            "flow",
+            "layout",
+            "monaco-editor",
+            "tauri-apps",
+            "ui",
+            "ux/ui",
+            "метрики"
+          ],
+          "missed_groups": [
+            [
+              "функциональные компоненты react"
+            ],
+            [
+              "react hooks"
+            ],
+            [
+              "оптимизация рендеринга"
+            ],
+            [
+              "форматы данных"
+            ],
+            [
+              "интеграция с backend",
+              "интеграция фронтенда с бэкендом"
+            ],
+            [
+              "retry",
+              "повторные запросы"
+            ],
+            [
+              "monaco editor"
+            ],
+            [
+              "day.js"
+            ],
+            [
+              "ui-киты",
+              "дизайн-системы",
+              "разработка дизайн-систем"
+            ],
+            [
+              "ux-метрики",
+              "ux/ui-метрики"
+            ],
+            [
+              "auto layout"
+            ],
+            [
+              "компоненты и вариации в дизайне"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 8,
+          "fn": 0,
+          "false_positives": [
+            "code review",
+            "figma",
+            "python",
+            "rest api",
+            "websocket",
+            "верстка",
+            "метрики",
+            "мониторинг"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "React",
+          "expected": "React",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Функциональные компоненты React",
+          "expected": "Функциональные компоненты React",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "функциональные компоненты react"
+            ]
+          ]
+        },
+        {
+          "reference": "React Hooks | Хуки React",
+          "expected": "React Hooks | Хуки React",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "react hooks"
+            ]
+          ]
+        },
+        {
+          "reference": "React Context | Context API",
+          "expected": "React Context | Context API",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Оптимизация рендеринга",
+          "expected": "Оптимизация рендеринга",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "оптимизация рендеринга"
+            ]
+          ]
+        },
+        {
+          "reference": "Tauri",
+          "expected": "Tauri",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Python",
+          "expected": "Python",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "REST API",
+          "expected": "REST API",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "WebSocket",
+          "expected": "WebSocket",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Форматы данных",
+          "expected": "Форматы данных",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "форматы данных"
+            ]
+          ]
+        },
+        {
+          "reference": "Интеграция с backend | Интеграция фронтенда с бэкендом",
+          "expected": "Интеграция с backend | Интеграция фронтенда с бэкендом",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "интеграция с backend",
+              "интеграция фронтенда с бэкендом"
+            ]
+          ]
+        },
+        {
+          "reference": "Обработка ошибок",
+          "expected": "Обработка ошибок",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Кеширование",
+          "expected": "Кеширование",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Повторные запросы | Retry",
+          "expected": "Повторные запросы | Retry",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "retry",
+              "повторные запросы"
+            ]
+          ]
+        },
+        {
+          "reference": "dnd-kit",
+          "expected": "dnd-kit",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Monaco Editor",
+          "expected": "Monaco Editor",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "monaco editor"
+            ]
+          ]
+        },
+        {
+          "reference": "xyflow | React Flow",
+          "expected": "xyflow | React Flow",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Orama",
+          "expected": "Orama",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Zustand",
+          "expected": "Zustand",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Tailwind CSS | TailwindCSS",
+          "expected": "Tailwind CSS | TailwindCSS",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Radix UI | radix-ui",
+          "expected": "Radix UI | radix-ui",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Lucide",
+          "expected": "Lucide",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Day.js",
+          "expected": "Day.js",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "day.js"
+            ]
+          ]
+        },
+        {
+          "reference": "Дизайн-системы | Разработка дизайн-систем | UI-киты",
+          "expected": "Дизайн-системы | Разработка дизайн-систем | UI-киты",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "ui-киты",
+              "дизайн-системы",
+              "разработка дизайн-систем"
+            ]
+          ]
+        },
+        {
+          "reference": "UX-метрики | UX/UI-метрики",
+          "expected": "UX-метрики | UX/UI-метрики",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "ux-метрики",
+              "ux/ui-метрики"
+            ]
+          ]
+        },
+        {
+          "reference": "NPS",
+          "expected": "NPS",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Figma | Sketch",
+          "expected": "Figma | Sketch",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Auto Layout",
+          "expected": "Auto Layout",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "auto layout"
+            ]
+          ]
+        },
+        {
+          "reference": "Компоненты и вариации в дизайне",
+          "expected": "Компоненты и вариации в дизайне",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "компоненты и вариации в дизайне"
+            ]
+          ]
+        },
+        {
+          "reference": "Agile | Scrum",
+          "expected": "Agile | Scrum",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Коммуникация в команде | Коммуникативные навыки",
+          "expected": "Коммуникация в команде | Коммуникативные навыки",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Юзабилити-тестирование | Пользовательские исследования | UX-исследования",
+          "expected": "Юзабилити-тестирование | Пользовательские исследования | UX-исследования",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "ux-исследования",
+              "пользовательские исследования",
+              "юзабилити-тестирование"
+            ]
+          ]
+        },
+        {
+          "reference": "Unit-тестирование | Модульное тестирование",
+          "expected": "Unit-тестирование | Модульное тестирование",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Jest | React Testing Library",
+          "expected": "Jest | React Testing Library",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Web Accessibility | a11y | Веб-доступность",
+          "expected": "Web Accessibility | a11y | Веб-доступность",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Инклюзивный дизайн",
+          "expected": "Инклюзивный дизайн",
+          "role": "preferred",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "инклюзивный дизайн"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "kind": "vacancy",
+      "text_sha256": "9988d2f49f2b76b6a1cd47c4d52c19fd0eb485772a7efe92b39c89c7ab909938",
+      "known_development_document": true,
+      "predicted": [
+        "c++",
+        "english",
+        "http",
+        "linux",
+        "mime",
+        "postgresql",
+        "python",
+        "smtp",
+        "алгоритмы",
+        "многопоточность",
+        "мониторинг",
+        "ооп",
+        "отладка",
+        "структуры данных",
+        "техническая документация",
+        "шаблоны проектирования"
+      ],
+      "detection": {
+        "tp": 13,
+        "fp": 3,
+        "fn": 1,
+        "false_positives": [
+          "мониторинг",
+          "отладка",
+          "техническая документация"
+        ],
+        "missed_groups": [
+          [
+            "структурирование кода"
+          ]
+        ],
+        "precision": 0.8125,
+        "recall": 0.9285714285714286
+      },
+      "roles": {
+        "context": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "false_positives": [
+            "linux"
+          ],
+          "missed_groups": []
+        },
+        "preferred": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "required": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 1,
+          "false_positives": [
+            "техническая документация"
+          ],
+          "missed_groups": [
+            [
+              "структурирование кода"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "false_positives": [
+            "c++",
+            "linux",
+            "python",
+            "мониторинг",
+            "отладка"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "C++",
+          "expected": "C++",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Python",
+          "expected": "Python",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Linux",
+          "expected": "Linux",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "ООП | OOP",
+          "expected": "ООП | OOP",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Шаблоны проектирования",
+          "expected": "Шаблоны проектирования",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Алгоритмы",
+          "expected": "Алгоритмы",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Структуры данных",
+          "expected": "Структуры данных",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Многопоточность | Многопоточное программирование",
+          "expected": "Многопоточность | Многопоточное программирование",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Структурирование кода",
+          "expected": "Структурирование кода",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "структурирование кода"
+            ]
+          ]
+        },
+        {
+          "reference": "Английский язык | English",
+          "expected": "Английский язык | English",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "PostgreSQL",
+          "expected": "PostgreSQL",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "SMTP",
+          "expected": "SMTP",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "HTTP",
+          "expected": "HTTP",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "MIME",
+          "expected": "MIME",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "kind": "vacancy",
+      "text_sha256": "d1896f3ee25eb2de00f174c287b839882df4c4c65d80b9123b3fc6d0cb9d188f",
+      "known_development_document": true,
+      "predicted": [
+        "airflow",
+        "dl",
+        "end-to-end",
+        "feature",
+        "fine-tuning",
+        "ml",
+        "mlflow",
+        "python",
+        "pytorch",
+        "sql",
+        "tensorflow",
+        "валидация данных",
+        "инференс моделей",
+        "метрики",
+        "мониторинг",
+        "обучаемость",
+        "функции"
+      ],
+      "detection": {
+        "tp": 9,
+        "fp": 7,
+        "fn": 21,
+        "false_positives": [
+          "end-to-end",
+          "feature",
+          "валидация данных",
+          "метрики",
+          "мониторинг",
+          "обучаемость",
+          "функции"
+        ],
+        "missed_groups": [
+          [
+            "ml-проекты в продакшене",
+            "ведение ml-проектов end-to-end"
+          ],
+          [
+            "feature engineering"
+          ],
+          [
+            "бустинг"
+          ],
+          [
+            "классификация"
+          ],
+          [
+            "регрессия"
+          ],
+          [
+            "кросс-валидация"
+          ],
+          [
+            "подбор порогов"
+          ],
+          [
+            "калибровка моделей"
+          ],
+          [
+            "чистый код",
+            "читаемый код"
+          ],
+          [
+            "тестирование кода"
+          ],
+          [
+            "упаковка моделей"
+          ],
+          [
+            "интеграция моделей"
+          ],
+          [
+            "мониторинг ml",
+            "мониторинг ml-моделей"
+          ],
+          [
+            "метрики качества моделей"
+          ],
+          [
+            "дрейф моделей"
+          ],
+          [
+            "alerting",
+            "алерты"
+          ],
+          [
+            "диагностика моделей"
+          ],
+          [
+            "join",
+            "sql join"
+          ],
+          [
+            "оконные функции"
+          ],
+          [
+            "интерпретируемость моделей"
+          ],
+          [
+            "анализ ошибок модели"
+          ]
+        ],
+        "precision": 0.5625,
+        "recall": 0.3
+      },
+      "roles": {
+        "preferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "required": {
+          "tp": 9,
+          "fp": 6,
+          "fn": 21,
+          "false_positives": [
+            "end-to-end",
+            "feature",
+            "валидация данных",
+            "метрики",
+            "мониторинг",
+            "функции"
+          ],
+          "missed_groups": [
+            [
+              "ml-проекты в продакшене",
+              "ведение ml-проектов end-to-end"
+            ],
+            [
+              "feature engineering"
+            ],
+            [
+              "бустинг"
+            ],
+            [
+              "классификация"
+            ],
+            [
+              "регрессия"
+            ],
+            [
+              "кросс-валидация"
+            ],
+            [
+              "подбор порогов"
+            ],
+            [
+              "калибровка моделей"
+            ],
+            [
+              "чистый код",
+              "читаемый код"
+            ],
+            [
+              "тестирование кода"
+            ],
+            [
+              "упаковка моделей"
+            ],
+            [
+              "интеграция моделей"
+            ],
+            [
+              "мониторинг ml",
+              "мониторинг ml-моделей"
+            ],
+            [
+              "метрики качества моделей"
+            ],
+            [
+              "дрейф моделей"
+            ],
+            [
+              "alerting",
+              "алерты"
+            ],
+            [
+              "диагностика моделей"
+            ],
+            [
+              "join",
+              "sql join"
+            ],
+            [
+              "оконные функции"
+            ],
+            [
+              "интерпретируемость моделей"
+            ],
+            [
+              "анализ ошибок модели"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "false_positives": [
+            "python",
+            "метрики",
+            "мониторинг",
+            "обучаемость"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "Ведение ML-проектов end-to-end | ML-проекты в продакшене",
+          "expected": "Ведение ML-проектов end-to-end | ML-проекты в продакшене",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "ml-проекты в продакшене",
+              "ведение ml-проектов end-to-end"
+            ]
+          ]
+        },
+        {
+          "reference": "Машинное обучение | Machine Learning | ML",
+          "expected": "Машинное обучение | Machine Learning | ML",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Feature Engineering",
+          "expected": "Feature Engineering",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "feature engineering"
+            ]
+          ]
+        },
+        {
+          "reference": "Бустинг",
+          "expected": "Бустинг",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "бустинг"
+            ]
+          ]
+        },
+        {
+          "reference": "Классификация",
+          "expected": "Классификация",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "классификация"
+            ]
+          ]
+        },
+        {
+          "reference": "Регрессия",
+          "expected": "Регрессия",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "регрессия"
+            ]
+          ]
+        },
+        {
+          "reference": "Кросс-валидация",
+          "expected": "Кросс-валидация",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "кросс-валидация"
+            ]
+          ]
+        },
+        {
+          "reference": "Подбор порогов",
+          "expected": "Подбор порогов",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "подбор порогов"
+            ]
+          ]
+        },
+        {
+          "reference": "Калибровка моделей",
+          "expected": "Калибровка моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "калибровка моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Глубокое обучение | Deep Learning | DL",
+          "expected": "Глубокое обучение | Deep Learning | DL",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "PyTorch | TensorFlow",
+          "expected": "PyTorch | TensorFlow",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Fine-tuning",
+          "expected": "Fine-tuning",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Инференс моделей | Inference",
+          "expected": "Инференс моделей | Inference",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Python",
+          "expected": "Python",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Читаемый код | Чистый код",
+          "expected": "Читаемый код | Чистый код",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "чистый код",
+              "читаемый код"
+            ]
+          ]
+        },
+        {
+          "reference": "Тестирование кода",
+          "expected": "Тестирование кода",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "тестирование кода"
+            ]
+          ]
+        },
+        {
+          "reference": "Упаковка моделей",
+          "expected": "Упаковка моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "упаковка моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Интеграция моделей",
+          "expected": "Интеграция моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "интеграция моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Мониторинг ML-моделей | Мониторинг ML",
+          "expected": "Мониторинг ML-моделей | Мониторинг ML",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "мониторинг ml",
+              "мониторинг ml-моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Метрики качества моделей",
+          "expected": "Метрики качества моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "метрики качества моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Дрейф моделей",
+          "expected": "Дрейф моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "дрейф моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Алерты | Alerting",
+          "expected": "Алерты | Alerting",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "alerting",
+              "алерты"
+            ]
+          ]
+        },
+        {
+          "reference": "Диагностика моделей",
+          "expected": "Диагностика моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "диагностика моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "SQL",
+          "expected": "SQL",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "SQL JOIN | JOIN",
+          "expected": "SQL JOIN | JOIN",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "join",
+              "sql join"
+            ]
+          ]
+        },
+        {
+          "reference": "Оконные функции",
+          "expected": "Оконные функции",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "оконные функции"
+            ]
+          ]
+        },
+        {
+          "reference": "Интерпретируемость моделей",
+          "expected": "Интерпретируемость моделей",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "интерпретируемость моделей"
+            ]
+          ]
+        },
+        {
+          "reference": "Анализ ошибок модели",
+          "expected": "Анализ ошибок модели",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "анализ ошибок модели"
+            ]
+          ]
+        },
+        {
+          "reference": "Трекинг экспериментов | MLflow | Weights & Biases | W&B | DVC",
+          "expected": "Трекинг экспериментов | MLflow | Weights & Biases | W&B | DVC",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Оркестрация пайплайнов | Airflow | Prefect | Dagster",
+          "expected": "Оркестрация пайплайнов | Airflow | Prefect | Dagster",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "kind": "vacancy",
+      "text_sha256": "2aa0a60abac399009b58edcdaf600626a5e98169717b476d563f0f0e5ca7806e",
+      "known_development_document": true,
+      "predicted": [
+        "django",
+        "git",
+        "javascript",
+        "python",
+        "react",
+        "redux",
+        "rest api",
+        "toolkit",
+        "typescript",
+        "websocket",
+        "автоматизация",
+        "мониторинг",
+        "оптимизация производительности",
+        "разработка веб-сервисов"
+      ],
+      "detection": {
+        "tp": 7,
+        "fp": 6,
+        "fn": 4,
+        "false_positives": [
+          "redux",
+          "toolkit",
+          "автоматизация",
+          "мониторинг",
+          "оптимизация производительности",
+          "разработка веб-сервисов"
+        ],
+        "missed_groups": [
+          [
+            "архитектура по"
+          ],
+          [
+            "проектирование по"
+          ],
+          [
+            "проектирование масштабируемых решений"
+          ],
+          [
+            "redux toolkit"
+          ]
+        ],
+        "precision": 0.5384615384615384,
+        "recall": 0.6363636363636364
+      },
+      "roles": {
+        "preferred": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "false_positives": [],
+          "missed_groups": []
+        },
+        "required": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 4,
+          "false_positives": [
+            "redux",
+            "toolkit"
+          ],
+          "missed_groups": [
+            [
+              "архитектура по"
+            ],
+            [
+              "проектирование по"
+            ],
+            [
+              "проектирование масштабируемых решений"
+            ],
+            [
+              "redux toolkit"
+            ]
+          ]
+        },
+        "responsibilities": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "false_positives": [
+            "автоматизация",
+            "мониторинг",
+            "оптимизация производительности",
+            "разработка веб-сервисов"
+          ],
+          "missed_groups": []
+        }
+      },
+      "reference_rows": [
+        {
+          "reference": "JavaScript | TypeScript",
+          "expected": "JavaScript | TypeScript",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "React",
+          "expected": "React",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Архитектура ПО",
+          "expected": "Архитектура ПО",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "архитектура по"
+            ]
+          ]
+        },
+        {
+          "reference": "Проектирование ПО",
+          "expected": "Проектирование ПО",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "проектирование по"
+            ]
+          ]
+        },
+        {
+          "reference": "Проектирование масштабируемых решений",
+          "expected": "Проектирование масштабируемых решений",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "проектирование масштабируемых решений"
+            ]
+          ]
+        },
+        {
+          "reference": "Redux Toolkit",
+          "expected": "Redux Toolkit",
+          "role": "required",
+          "found_all": false,
+          "missed_groups": [
+            [
+              "redux toolkit"
+            ]
+          ]
+        },
+        {
+          "reference": "REST API",
+          "expected": "REST API",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "WebSocket",
+          "expected": "WebSocket",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Git",
+          "expected": "Git",
+          "role": "required",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Python",
+          "expected": "Python",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        },
+        {
+          "reference": "Django",
+          "expected": "Django",
+          "role": "preferred",
+          "found_all": true,
+          "missed_groups": []
+        }
+      ]
+    }
+  ],
+  "recall_target_on_uploaded_data": true,
+  "independent_holdout_confirmed": false,
+  "note": "Uploaded data evaluation; independence and completeness of expert annotation are not automatic."
+}
