@@ -12,6 +12,8 @@ from scorer.skill_matching import skill_mentions
 
 _TOKEN = re.compile(r"(?<![\w.])[A-Za-z][A-Za-z0-9_+#]*(?:[.\-][A-Za-z0-9_+#]+)*(?![\w+#])")
 _STANDARD = re.compile(r"(?<!\w)(?:(?:ISO|IEC|IEEE|ГОСТ|МЭК)\s+\d[\w.\-]*(?:\s*[-–]\s*\d+)?|\d{2,5}[-‑]ФЗ)(?!\w)", re.I)
+_ATTRIBUTIVE_PREFIXES = {"ai", "it", "ml"}
+_ATTACHED_WORD = re.compile(r"[-‐‑‒–—]\s*[а-яё]", re.I)
 _QUALIFICATION = re.compile(
     r"\b(?:знани\w*|опыт\w*|владени\w*|умени\w*|понимани\w*|навык\w*|работ\w*|способност\w*|сертификат\w*|обязател\w*|необязател\w*|желател\w*|требу(?:ется|ются)|knowledge|experience|proficiency|skills?|familiar|required|mandatory|preferred|optional)\b",
     re.I,
@@ -34,6 +36,7 @@ certified certification administrator certified quality communication teamwork
 support management team teams ability understanding familiar internship intern
 test tests testing code coding using use related equivalent etc e.g i.e vs
 no not never course training education learn learning candidates candidate
+production
 """.split()
 )
 _VENDORS = {"microsoft", "apache", "adobe", "google", "amazon"}
@@ -56,6 +59,8 @@ def discover_identifiers(text, catalog, *, backend="regex", context=""):
     for match in [*_STANDARD.finditer(text), *tokens]:
         name = match.group()
         if name.casefold() in _STOP or len(name) > 70:
+            continue
+        if name.casefold() in _ATTRIBUTIVE_PREFIXES and _ATTACHED_WORD.match(text, match.end()):
             continue
         if name.casefold() in _VENDORS or any(
             len(name) >= 5 and vendor.startswith(name.casefold()) for vendor in _VENDORS

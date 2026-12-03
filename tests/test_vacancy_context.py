@@ -64,6 +64,162 @@ class FullTextRequirementsTests(unittest.TestCase):
         self.assertEqual(result.required_skills, ["Python"])
         self.assertEqual(result.preferred_skills, ["Docker"])
 
+    def test_unheaded_candidate_statements_with_adverbs(self):
+        result = parse_vacancy_text(
+            "Инженер\nВы уверенно владеете Python. Ты хорошо знаешь PostgreSQL. Мы используем Redis."
+        )
+        self.assertEqual(set(result.required_skills), {"Python", "PostgreSQL"})
+
+    def test_independent_action_does_not_imply_separate_trait_requirement(self):
+        text = "Инженер\nТребования: Умение самостоятельно работать с Git."
+        self.assertEqual(parse_vacancy_text(text).required_skills, ["Git"])
+        result = parse_vacancy_text(text + "\nЛичные качества: самостоятельность.")
+        self.assertEqual(set(result.required_skills), {"Git", "Самостоятельность"})
+
+    def test_unregistered_compound_fragment_remains_diagnostic(self):
+        text = "Инженер\nТребования: Опыт настройки fallback-механизмов в Redis."
+        result = parse_vacancy_text(text)
+        self.assertEqual(result.required_skills, ["Redis"])
+        self.assertEqual(result.parse_details["unconfirmed_skill_candidates"][0]["reason"], "incomplete_compound")
+
+    def test_technical_competencies_keep_their_action_and_object(self):
+        text = (
+            "Инженер\nТребования: Опыт разработки специализированных дронов.\n"
+            "Опыт интеграции дронов с наземной станцией управления."
+        )
+        for backend in BACKENDS:
+            with self.subTest(backend=backend):
+                self.assertEqual(set(parse_vacancy_text(text, skill_backend=backend).required_skills),
+                                 {"Разработка БПЛА", "Интеграция наземной станции"})
+
+    def test_employer_statement_inside_requirements_stays_contextual(self):
+        result = parse_vacancy_text(
+            "Инженер\nТребования: Знание Python. Мы используем MongoDB; нужен опыт работы с Redis.\n"
+            "Умение работать с PostgreSQL."
+        )
+        self.assertEqual(set(result.required_skills), {"Python", "Redis", "PostgreSQL"})
+        self.assertTrue(any(
+            item["skill"] == "MongoDB" and item["status"] == "context"
+            for item in result.parse_details["skill_evidence"]
+        ))
+
+    def test_explicit_preference_inside_company_stack_keeps_local_scope(self):
+        result = parse_vacancy_text(
+            "Инженер\nТехнологический стек:\nRedis\n"
+            "Будет плюсом опыт работы с Prometheus, в нашей компании используется Grafana.\n"
+            "Требования: Знание Python, мы используем MongoDB."
+        )
+        self.assertEqual(result.required_skills, ["Python"])
+        self.assertEqual(result.preferred_skills, ["Prometheus"])
+        self.assertTrue(any(
+            item["skill"] == "Grafana" and item["status"] == "context"
+            for item in result.parse_details["skill_evidence"]
+        ))
+
+    def test_technical_concepts_keep_their_qualifiers(self):
+        text = (
+            "Инженер\nТребования: Владение SQL (сложные запросы, аналитические функции).\n"
+            "Опыт проектирования API-контрактов и понимание метрик производительности.\n"
+            "Умение доводить прототип до рабочего состояния."
+        )
+        expected = {"SQL", "Аналитические функции SQL", "API-контракты", "Метрики производительности", "Доработка прототипов"}
+        for backend in BACKENDS:
+            with self.subTest(backend=backend):
+                self.assertEqual(set(parse_vacancy_text(text, skill_backend=backend).required_skills), expected)
+
+    def test_api_targets_do_not_turn_into_generic_requirements(self):
+        result = parse_vacancy_text(
+            "Инженер\nТребования: Опыт использования моков для внешних API.\n"
+            "Будет плюсом: Опыт интеграции с LLM API."
+        )
+        self.assertNotIn("API", result.required_skills)
+        self.assertEqual(set(result.preferred_skills), {"LLM", "API integration"})
+        self.assertTrue(any(
+            item["reason"] == "generic_api_target" for item in result.parse_details["unconfirmed_skill_candidates"]
+        ))
+
+    def test_explicit_qualifier_in_parentheses_only_changes_its_own_skills(self):
+        parsed = parse_vacancy_text(
+            "Инженер\nТребования: Git и CI/CD (опыт с GitLab CI — плюс), знание Linux.\n"
+            "Опыт PostgreSQL (Redis не требуется)."
+        )
+        self.assertEqual(set(parsed.required_skills), {"Git", "CI/CD", "Linux", "PostgreSQL"})
+        self.assertEqual(parsed.preferred_skills, ["GitLab CI"])
+
+    def test_short_platform_terms_are_resolved_in_their_own_statement(self):
+        text = (
+            "Инженер\nТребования: Знание Kubernetes: pod, deployment и service.\n"
+            "Будет плюсом: Опыт оркестрации в Airflow (DAG'и, операторы, сенсоры)."
+        )
+        for backend in BACKENDS:
+            with self.subTest(backend=backend):
+                parsed = parse_vacancy_text(text, skill_backend=backend)
+                self.assertEqual(set(parsed.required_skills), {
+                    "Kubernetes", "Kubernetes Pod", "Kubernetes Deployment", "Kubernetes Service",
+                })
+                self.assertEqual(set(parsed.preferred_skills), {
+                    "Airflow", "Airflow DAG", "Airflow operators", "Airflow sensors",
+                })
+        outside = parse_vacancy_text("Инженер\nТребования: Опыт поддержки service mesh.")
+        self.assertNotIn("Kubernetes Service", outside.required_skills)
+
+    def test_known_compound_preserves_the_explicit_platform(self):
+        text = "Инженер\nТребования: Опыт React with Hooks."
+        parsed = parse_vacancy_text(text)
+        self.assertEqual(set(parsed.required_skills), {"React", "React Hooks"})
+        self.assertEqual(parse_vacancy_text(text, ["React Hooks"]).required_skills, ["React Hooks"])
+
+    def test_api_usage_preserves_the_more_specific_name(self):
+        precise = parse_vacancy_text("Инженер\nТребования: Опыт работы с API Gateway.")
+        generic = parse_vacancy_text("Инженер\nТребования: Опыт работы с API.")
+        self.assertEqual(precise.required_skills, ["API Gateway"])
+        self.assertEqual(generic.required_skills, ["Работа с API"])
+
+    def test_unknown_organization_is_evidence_but_not_a_skill(self):
+        result = parse_vacancy_text(
+            "Инженер\nТребования: Понимание бизнеса ExampleCorp и опыт работы с QuasarX."
+        )
+        self.assertEqual(result.required_skills, ["QuasarX"])
+        self.assertEqual(result.parse_details["unconfirmed_skill_candidates"][0]["reason"], "organization_reference")
+
+    def test_specific_catalog_skill_keeps_its_context(self):
+        result = parse_vacancy_text(
+            "Инженер\nТребования: Опыт работы с системой контроля версий Git. Написание SQL-запросов.\n"
+            "Будет плюсом: Опыт работы с Windows и *nix-системами."
+        )
+        self.assertEqual(set(result.required_skills), {"Git", "SQL-запросы"})
+        self.assertEqual(set(result.preferred_skills), {"Windows", "Unix"})
+        generic = parse_vacancy_text("Инженер\nТребования: Понимание систем контроля версий.")
+        self.assertEqual(generic.required_skills, ["Контроль версий"])
+
+    def test_training_subjects_and_business_units_are_not_skill_requirements(self):
+        result = parse_vacancy_text(
+            "Инженер\nТребования: Образование: программа по C++ и статистике. Опыт работы с Python.\n"
+            "Опыт поддержки внутренних областей: Finance, Marketing, Platform.\n"
+            "Знание ML-фреймворков, таких как PyTorch.\n"
+            "Будет плюсом: Публикации в области машинного обучения. Знание PostgreSQL."
+        )
+        self.assertEqual(set(result.required_skills), {"Python", "PyTorch"})
+        self.assertEqual(result.preferred_skills, ["PostgreSQL"])
+        self.assertTrue(any(item["rule"] == "education_statement" for item in result.parse_details["statement_evidence"]))
+
+    def test_isolated_latin_lookalike_in_russian_text_keeps_technical_names(self):
+        result = parse_vacancy_text("Инженер\nТребования: Опыт проeктирования систем и знание Node.js.")
+        self.assertEqual(set(result.required_skills), {"Проектирование систем", "Node.js"})
+
+    def test_exported_names_and_bounded_compounds(self):
+        text = (
+            "Инженер\nТребования: Уверенное знание ASP . NET и Transact-SQL.\n"
+            "Опыт работы с . Net Core и MSVS2022.\n"
+            "Опыт написания скриптов на Python, Go.\n"
+            "Будет плюсом: Опыт работы с Task/Bug tracking."
+        )
+        for backend in BACKENDS:
+            with self.subTest(backend=backend):
+                result = parse_vacancy_text(text, skill_backend=backend)
+                self.assertEqual(set(result.required_skills), {"ASP.NET", "T-SQL", ".NET", "Visual Studio", "Python", "Golang"})
+                self.assertEqual(set(result.preferred_skills), {"Таск-трекеры", "Баг-трекеры"})
+
     def test_no_experience_metadata_does_not_deny_skills(self):
         result = parse_vacancy_text("Разработчик\nОпыт работы не требуется\nНужны знания SQL.")
         self.assertEqual(result.required_skills, ["SQL"])
@@ -125,6 +281,32 @@ class MorphologicalSkillsTests(unittest.TestCase):
         parsed = parse_vacancy_text("Инженер\nТребования: Python обязателен, а SQL желателен. Linux не требуется.")
         self.assertEqual(parsed.required_skills, ["Python"])
         self.assertEqual(parsed.preferred_skills, ["SQL"])
+
+    def test_trailing_preference_does_not_override_an_earlier_competency(self):
+        parsed = parse_vacancy_text(
+            "Инженер\nТребования: Умение работать в команде, знание PostgreSQL будет преимуществом."
+        )
+        self.assertEqual(parsed.required_skills, ["Командная работа"])
+        self.assertEqual(parsed.preferred_skills, ["PostgreSQL"])
+
+    def test_adjacent_adjectives_can_share_a_known_technical_noun(self):
+        text = "Инженер\nТребования: Опыт проектирования высоконагруженных отказоустойчивых приложений."
+        for backend in BACKENDS:
+            with self.subTest(backend=backend):
+                parsed = parse_vacancy_text(text, skill_backend=backend)
+                self.assertEqual(set(parsed.required_skills), {"Высоконагруженные системы", "Отказоустойчивые системы"})
+
+    def test_list_of_actions_can_share_a_known_technical_object(self):
+        text = "Инженер\nТребования: Опыт разработки, оптимизации и поддержки веб-сервисов."
+        for backend in BACKENDS:
+            with self.subTest(backend=backend):
+                parsed = parse_vacancy_text(text, skill_backend=backend)
+                self.assertEqual(set(parsed.required_skills), {
+                    "Разработка веб-сервисов", "Оптимизация веб-сервисов", "Поддержка веб-сервисов",
+                })
+        separate = parse_vacancy_text("Инженер\nТребования: Опыт разработки, оптимизация веб-сервисов будет плюсом.")
+        self.assertEqual(separate.preferred_skills, ["Оптимизация веб-сервисов"])
+        self.assertNotIn("Разработка веб-сервисов", separate.required_skills)
 
     def test_real_inflections_without_prefix_substring_matching(self):
         for backend in BACKENDS:

@@ -3,7 +3,7 @@
 from scorer.skill_catalog_extension import EXTRA_ALIASES, EXTRA_DISPLAY_NAMES, EXTRA_SKILLS
 
 EXPRESSION_RULES_VERSION = "expressions-1.4"
-CATALOG_VERSION = 'professional-catalog-1.8'
+CATALOG_VERSION = 'professional-catalog-1.13'
 
 DEFAULT_SKILLS = ('Python',
  'Java',
@@ -220,6 +220,8 @@ DEFAULT_SKILLS = tuple(dict.fromkeys((*DEFAULT_SKILLS, *EXTRA_SKILLS)))
 for _skill, _aliases in EXTRA_ALIASES.items():
     SKILL_ALIASES[_skill] = tuple(dict.fromkeys((*SKILL_ALIASES.get(_skill, ()), *_aliases)))
 SKILL_ALIASES["javascript"] += ("javascript core", "js core")
+SKILL_ALIASES[".net"] += (".net core",)
+SKILL_ALIASES["llm"] += ("llms", "большие языковые модели", "больших языковых моделях", "больших языковых моделей")
 SKILL_ALIASES["оптимизация sql"] += ("оптимизация запросов", "оптимизации запросов")
 DISPLAY_NAMES.update(EXTRA_DISPLAY_NAMES)
 

@@ -20,6 +20,7 @@ class Settings(BaseModel):
     critical_multiplier: float = Field(default=2.0, gt=1, le=100, allow_inf_nan=False)
     neo4j_enabled: bool = False
     export_json: bool = False
+    vacancy_ner_model_dir: Path | None = None
 
 
 @lru_cache
@@ -34,5 +35,6 @@ def get_settings() -> Settings:
         "critical_multiplier": "SCORING_CRITICAL_MULTIPLIER",
         "neo4j_enabled": "NEO4J_ENABLED",
         "export_json": "EXPORT_ANONYMIZED_JSON",
+        "vacancy_ner_model_dir": "VACANCY_NER_MODEL_DIR",
     }
     return Settings(**{key: os.environ[name] for key, name in mapping.items() if name in os.environ})
