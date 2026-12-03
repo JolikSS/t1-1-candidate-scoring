@@ -1,136 +1,61 @@
-\# Проверка извлечения навыков из вакансий
+# Проверка гибридного парсера вакансий
 
+Проверка запускает правила, словарь и обученную модель spaCy CNN на 10 вакансиях C01–C10. Найденные навыки сравниваются с эталоном с учётом категории: обязательный или желательный навык.
 
+## Что понадобится
 
-Инструкция показывает, как запустить парсер на 10 вакансиях C01–C10
+- Актуальная версия репозитория и Python 3.12. Запуск проверен на Windows.
+- [Архив `vacancy-control-inputs.zip`](vacancy-control-inputs.zip) из папки `docs/benchmarks`. В нём лежат 10 PDF и эталонный файл `benchmark/reference.json`.
+- Архив весов модели `vacancy_skills_cnn_v2.zip`. Положите его в папку «Загрузки» или укажите полный путь к файлу в переменной `$weights`.
 
-и сравнить найденные навыки с эталонной разметкой.
+## Запуск в Windows
 
-
-
-\## Что понадобится
-
-
-
-\- Репозиторий проекта и Python 3.13.
-
-\- Архив \[vacancy-control-inputs.zip](vacancy-control-inputs.zip), который
-
-&#x20; уже лежит в папке `docs/benchmarks` репозитория.
-
-\- Интернет для установки зависимостей при первом запуске.
-
-
-
-Внутри архива PDF лежат в `benchmark/vacancies/`, а общий эталон —
-
-в `benchmark/reference.json`. Поле `source\_file` связывает запись с нужным PDF.
-
-В `required\_skills` и `preferred\_skills` перечислены обязательные и желательные
-
-навыки. `any\_of` задаёт допустимые варианты одного навыка.
-
-
-
-\## Как запустить замер в Windows
-
-
-
-Откройте PowerShell в корне репозитория. При первом запуске создайте окружение
-
-и установите зависимости.
-
-
+Откройте PowerShell в корне репозитория. Если окружение `.venv` ещё не создано, создайте его:
 
 ```powershell
-
-py -3.13 -m venv .venv
-
-.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt
-
+py -3.12 -m venv .venv
 ```
 
-
-
-Распакуйте архив во временную папку и запустите замер.
-
-
+Установите зависимости:
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-skills.txt "thinc==8.3.14"
+```
 
-$archive = ".\\docs\\benchmarks\\vacancy-control-inputs.zip"
+Распакуйте контрольные данные и веса модели, затем запустите замер:
 
-$control = Join-Path $env:TEMP "vacancy-control-c01-c10"
+```powershell
+$archive = (Resolve-Path -LiteralPath '.\docs\benchmarks\vacancy-control-inputs.zip').Path
+$weights = Join-Path $env:USERPROFILE 'Downloads\vacancy_skills_cnn_v2.zip'
+$control = Join-Path $env:TEMP 'vacancy-control-c01-c10-hybrid'
 
 Expand-Archive -LiteralPath $archive -DestinationPath $control -Force
+Expand-Archive -LiteralPath $weights -DestinationPath $control -Force
 
-$report = Join-Path $control "recall-result.json"
+$model = Join-Path $control 'model-best'
+$report = Join-Path $control 'recall-hybrid.json'
 
-
-
-.\\.venv\\Scripts\\python.exe -m tools.evaluate\_uploaded\_skills "$control\\benchmark\\reference.json" "$archive" --backend regex -o "$report"
-
+.\.venv\Scripts\python.exe -m tools.evaluate_uploaded_skills "$control\benchmark\reference.json" "$archive" --backend regex --ner-model "$model" -o "$report"
 ```
 
+Параметр `--backend regex` включает правила и словарь. Параметр `--ner-model` подключает обученную модель spaCy CNN. Переменная `$model` должна указывать на папку `model-best`, в которой находится `config.cfg`.
 
+## Как читать результат
 
-Команда использует парсер из текущей версии репозитория. Замер выполняется
+Скрипт выводит `micro_detection` — метрики совпадений без учёта категории навыка. Чтобы вывести `micro_requirements` — метрики с учётом деления на обязательные и желательные навыки, выполните:
 
-без запуска Streamlit, API и базы данных.
+```powershell
+(Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json).micro_requirements
+```
 
+В проверочном прогоне гибридный парсер нашёл **118 из 189** эталонных групп навыков с учётом категории. **Recall — 62,43%, precision — 71,52%.**
 
+Подробный отчёт сохраняется во временной папке в файле `recall-hybrid.json`. Откройте его в том же PowerShell:
 
-\## Как читать результат
+```powershell
+notepad.exe "$report"
+```
 
+В разделе `documents` можно посмотреть совпадения, пропуски и лишние находки по каждой вакансии.
 
-
-После запуска общие метрики появятся в терминале. Чтобы открыть подробный
-
-отчёт нового прогона, выполните `notepad.exe "$report"` в том же PowerShell.
-
-При повторном запуске этот отчёт обновится.
-
-
-
-\- `micro\_detection` — общие результаты без учёта категории навыка.
-
-\- `micro\_roles` — результаты с учётом категории навыка.
-
-\- `documents` — результаты по отдельным вакансиям, включая пропуски.
-
-\- `tp` — совпадения с эталоном, `fp` — находки без совпадения,
-
-&#x20; `fn` — пропущенные эталонные навыки.
-
-\- `recall = tp / (tp + fn)` — доля найденных эталонных навыков.
-
-\- `precision = tp / (tp + fp)` — доля находок, совпавших с эталоном.
-
-
-
-\## Результат замера
-
-
-
-На коммите `5cee5eb` с методом `regex` найдено \*\*114 из 189\*\* эталонных
-
-навыков без учёта категории. \*\*Recall — 60,32%, precision — 64,41%.\*\*
-
-Отчёт этого прогона лежит рядом с инструкцией:
-
-\[vacancy-control-c01-c10.json](vacancy-control-c01-c10.json).
-
-
-
-Все десять вакансий уже встречались в наборе разработки. Этот комплект
-
-подходит для сравнения версий парсера. Для независимой проверки нужна
-
-отдельная выборка.
-
-
-
-Для сравнения версий используйте один архив и один метод извлечения.
-
-Сохраняйте отчёты под разными именами и указывайте хеш коммита каждого прогона.
-
+Эти 10 вакансий были отложены при обучении CNN и уже встречались в корпусе разработки парсера. Результат относится к этому набору.
