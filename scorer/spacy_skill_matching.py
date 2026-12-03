@@ -55,10 +55,10 @@ def extract_spacy_mentions(text: str, catalog: list[str], *, section: str = "") 
     normalized = text.lower().replace("ё", "е").translate(str.maketrans("‐‑‒–—", "-----"))
     doc = nlp.make_doc(normalized)
     candidates = []
-    # The bounded inflection rules are shared by both backends; PhraseMatcher
-    # alone only recognizes the literal aliases from the catalog.
+    # Share bounded inflection and punctuation-sensitive forms. PhraseMatcher
+    # sees different tokens when exported names have spaces around dots or slashes.
     for key, _, pattern, _ in _patterns(values):
-        if key in EXTRA_TOKEN_FORMS or key in VERSIONED_SKILLS:
+        if key in EXTRA_TOKEN_FORMS or key in VERSIONED_SKILLS or "." in key or "/" in key:
             candidates.extend((m.start(), m.start() - m.end(), key, m.end()) for m in pattern.finditer(text))
     for matcher in (phrases, rules):
         for match_id, start, end in matcher(doc):

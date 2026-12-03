@@ -45,6 +45,10 @@ _SINGLE = set(
 _HEADS.update(
     "построение вычисление расчёт система производство защита эксплуатация развёртывание восстановление обслуживание внедрение сервис взаимодействие передача транспорт хранение связь сеть сборка сопровождение".split()
 )
+_NORMAL_NAMES = {
+    "законодательство о труде": "Трудовое законодательство",
+    "промт-инжиниринг": "Промпт-инжиниринг",
+}
 
 
 @lru_cache(maxsize=1)
@@ -76,6 +80,19 @@ def _name(tokens, parses, head):
 _HEADS.update(
     "язык протокол сеть метод модель база платформа технология архитектура проектирование программирование реализация конфигурация сопровождение".split()
 )
+
+
+def normalize_skill_phrase(text: str) -> str:
+    """Inflect the first Russian noun and its agreeing adjectives."""
+    if not re.fullmatch(r"[а-яё]+(?:[-‑][а-яё]+)*(?:\s+[а-яё]+(?:[-‑][а-яё]+)*)*", text, re.I):
+        return " ".join(text.split())
+    words = list(_WORD.finditer(text))
+    parses = [_parse(word.group()) for word in words]
+    head = next((i for i, parsed in enumerate(parses) if parsed.tag.POS != "ADJF"), len(parses))
+    if head < len(parses) and parses[head].tag.POS == "NOUN":
+        name = _name(words, parses, head)
+        return _NORMAL_NAMES.get(name.casefold(), name)
+    return " ".join(text.split())
 
 
 def discover_phrases(text, catalog, *, backend="regex"):

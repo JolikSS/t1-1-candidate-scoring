@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from Parser.document_structure import (
     BULLET,
@@ -16,13 +17,23 @@ from Parser.document_structure import (
     select_job_title,
     title_candidate,
 )
-from Parser.vacancy_context import continuing_object, infer_statement, split_statements
+from Parser.vacancy_context import (
+    contains_non_skill_statement,
+    continuing_object,
+    infer_statement,
+    non_skill_statement,
+    split_statements,
+)
 from Parser.vacancy_input import VacancyParseError, clean_vacancy_lines, extract_vacancy_text
+from Parser.vacancy_ner import BEAM_SCORE_CUTOFF
 from Parser.vacancy_requirements import classify_vacancy_skills
 from scorer.expression_catalog import CATALOG_VERSION, DEFAULT_SKILLS
 from scorer.skill_matching import skill_mentions
 
-PARSER_VERSION = "vacancy-rules-2.4"
+if TYPE_CHECKING:
+    from Parser.vacancy_ner import VacancySkillModel
+
+PARSER_VERSION = "vacancy-rules-3.0"
 
 
 SKILL_CATALOG = list(DEFAULT_SKILLS)
@@ -83,7 +94,7 @@ SECTION_ALIASES = {
         "график", "режим работы", "тип занятости",
     ),
     "context": (
-        "наш стек", "технологический стек", "профессиональные навыки", "навыки", "описание должности",
+        "наш стек", "наш технологический стек", "наш стек технологий", "технологический стек", "профессиональные навыки", "навыки", "описание должности",
         "о продукте", "о стажировке", "кого ищем", "кого мы ищем", "стек технологий", "что мы используем", "что мы делаем", "что уже есть",
         "о вакансии", "описание вакансии",
         "уровень квалификации", "уровень", "seniority",
@@ -210,6 +221,19 @@ def _extract_sections(lines: list[str], *, initial_section: str = "", infer=Fals
             continue
         line = EMAIL_URL.sub(" ", PHONE.sub(" ", line)).strip(" -–—:|")
         if line and not re.search(r"^(?:адрес|телефон|контакты|зарплатная карта)\s*[:：]", line, re.I):
+            if infer and active in {"requirements", "preferred"} and contains_non_skill_statement(line):
+                # Context and qualifications such as a degree can appear under a
+                # requirements heading. Keep the heading for following skill items.
+                for part in split_statements(line, catalog, backend=backend):
+                    reason = non_skill_statement(part)
+                    if reason:
+                        sections["context"].append(part)
+                        if evidence is not None:
+                            evidence.append({"text": part, "section": "context", "source_section": active,
+                                             "rule": reason})
+                    else:
+                        sections[active].append(part)
+                continue
             if infer and active not in {"requirements", "preferred"}:
                 for part in split_statements(line, catalog, backend=backend):
                     hint = infer_statement(part, allow_generic=not stack and active != "conditions",
@@ -306,15 +330,36 @@ def _logical_lines(lines: list[str]) -> list[str]:
     return result
 
 
+def _prepare_vacancy(text, catalog, backend):
+    lines = clean_vacancy_lines(text)
+    if not lines:
+        raise VacancyParseError("После очистки не осталось текста вакансии.")
+    title, title_details, title_warnings = _vacancy_title(lines, catalog)
+    title_end = title_details.get("end_line_number", 0)
+    statement_evidence = []
+    sections = _extract_sections(
+        _section_lines(lines[title_end:], statement_boundaries=True), initial_section="context",
+        infer=True, catalog=catalog, backend=backend, evidence=statement_evidence,
+    )
+    return lines, title, title_details, title_warnings, sections, statement_evidence
+
+
+def vacancy_training_sections(text: str) -> dict[str, list[str]]:
+    """Use the same section and line boundaries for annotations and inference."""
+    return _prepare_vacancy(text, SKILL_CATALOG, "regex")[4]
+
+
 def parse_vacancy_text(
     text: str, skill_catalog: list[str] | None = None, *, skill_backend: str = "regex", discover_unknown: bool | None = None,
-    discover_phrases: bool = False,
+    discover_phrases: bool = False, ner_model: VacancySkillModel | None = None, ner_only: bool = False,
 ) -> ParsedVacancy:
-    """Parse already extracted text. Unknown skills stay in the original text."""
+    """Parse already extracted text and optionally merge trained skill spans."""
     if not text.strip():
         raise VacancyParseError("Пустой текст вакансии.")
     if skill_backend not in {"regex", "spacy"}:
         raise VacancyParseError("Неизвестный способ извлечения навыков: " + skill_backend)
+    if ner_only and ner_model is None:
+        raise VacancyParseError("Для режима только NER нужна обученная модель.")
     from Parser.vacancy_input import MAX_TEXT_CHARS
 
     if len(text) > MAX_TEXT_CHARS:
@@ -324,16 +369,12 @@ def parse_vacancy_text(
         discover_unknown = skill_catalog is None
     if discover_phrases and not discover_unknown:
         raise VacancyParseError("Поиск новых выражений требует discover_unknown=True.")
-    lines = clean_vacancy_lines(text)
-    if not lines:
-        raise VacancyParseError("После очистки не осталось текста вакансии.")
-    title, title_details, title_warnings = _vacancy_title(lines, catalog)
-    title_end = title_details.get("end_line_number", 0)
-    statement_evidence = []
-    sections = _extract_sections(
-        _section_lines(lines[title_end:], statement_boundaries=True), initial_section="context",
-        infer=True, catalog=catalog, backend=skill_backend, evidence=statement_evidence,
+    lines, title, title_details, title_warnings, sections, statement_evidence = _prepare_vacancy(
+        text, catalog, skill_backend,
     )
+    model_mentions = ner_model.find_many(
+        [line for section in PROFESSIONAL_SECTIONS for line in sections[section]]
+    ) if ner_model is not None else None
     requirements = " ".join(sections["requirements"])
     responsibilities = " ".join(sections["responsibilities"])
     description = _professional_description(sections)
@@ -342,6 +383,8 @@ def parse_vacancy_text(
         other_sections={name: sections[name] for name in ("responsibilities", "context", "conditions")},
         discover_unknown=discover_unknown,
         discover_phrases=discover_phrases,
+        model_mentions=model_mentions,
+        ner_only=ner_only,
     )
     warnings = [*title_warnings, *classification.warnings]
     if any(e.get("source", "").startswith("unregistered_") for e in classification.evidence):
@@ -375,6 +418,10 @@ def parse_vacancy_text(
                        "skill_backend": skill_backend,
                        "discover_unknown": discover_unknown,
                        "discover_phrases": discover_phrases,
+                       **({"ner_model_sha256": ner_model.revision, "ner_only": ner_only,
+                           "ner_beam_cutoff": BEAM_SCORE_CUTOFF} if ner_model is not None else {}),
+                       **({"ner_context_candidates": classification.context_candidates} if ner_model is not None else {}),
+                       "unconfirmed_skill_candidates": classification.unconfirmed_candidates,
                        "skill_candidates": [entry for entry in classification.evidence
                                             if entry.get("source", "").startswith("unregistered_")],
                        "statement_evidence": statement_evidence,
@@ -383,5 +430,5 @@ def parse_vacancy_text(
     )
 
 
-def parse_vacancy_bytes(file_name: str, content: bytes) -> ParsedVacancy:
-    return parse_vacancy_text(extract_vacancy_text(file_name, content))
+def parse_vacancy_bytes(file_name: str, content: bytes, *, ner_model: VacancySkillModel | None = None) -> ParsedVacancy:
+    return parse_vacancy_text(extract_vacancy_text(file_name, content), ner_model=ner_model)

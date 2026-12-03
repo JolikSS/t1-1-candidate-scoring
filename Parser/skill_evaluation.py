@@ -14,6 +14,7 @@ from pathlib import Path
 
 from Parser.resume_parser import extract_resume_text, parse_resume_text
 from Parser.vacancy_input import MAX_FILE_BYTES, extract_vacancy_text
+from Parser.vacancy_ner import BEAM_SCORE_CUTOFF
 from Parser.vacancy_parser import PARSER_VERSION, parse_vacancy_text
 from scorer.expression_catalog import CATALOG_VERSION
 from scorer.professional_expressions import canonical_skill_key
@@ -143,16 +144,22 @@ def evaluate_uploads(
     refs: list[dict], rows: list[dict], files: dict[str, bytes], *, backend="regex", skill_catalog=None,
     discover_unknown=None,
     discover_phrases=False,
+    ner_model=None,
+    ner_only=False,
 ) -> dict:
     counts = [0, 0, 0]
     role_counts = [0, 0, 0]
+    requirement_counts = [0, 0, 0]
     documents, all_recalls = [], []
     known = {d["text_sha256"] for d in json.loads(KNOWN.read_text())["documents"]}
     for ref in refs:
         filename, raw = _document(ref, files, allow_single=len(refs) == 1)
         if ref["kind"] == "vacancy":
             text = extract_vacancy_text(filename, raw)
-            parsed = parse_vacancy_text(text, skill_catalog, skill_backend=backend, discover_unknown=discover_unknown, discover_phrases=discover_phrases)
+            parsed = parse_vacancy_text(
+                text, skill_catalog, skill_backend=backend, discover_unknown=discover_unknown,
+                discover_phrases=discover_phrases, ner_model=ner_model, ner_only=ner_only,
+            )
             by_role = {
                 "required": set(map(canonical_skill_key, parsed.required_skills)),
                 "preferred": set(map(canonical_skill_key, parsed.preferred_skills)),
@@ -203,6 +210,8 @@ def evaluate_uploads(
             value = score_groups(by_role.get(role, set()), gold_by_role.get(role, []))
             roles[role] = value
             role_counts = [old + value[key] for old, key in zip(role_counts, ("tp", "fp", "fn"))]
+            if role in {"required", "preferred"}:
+                requirement_counts = [old + value[key] for old, key in zip(requirement_counts, ("tp", "fp", "fn"))]
         digest = hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
         documents.append(
             {
@@ -222,6 +231,8 @@ def evaluate_uploads(
         "parser_version": PARSER_VERSION,
         "discover_unknown": skill_catalog is None if discover_unknown is None else bool(discover_unknown),
         "discover_phrases": bool(discover_phrases),
+        **({"ner_model_sha256": ner_model.revision, "ner_only": ner_only,
+            "ner_beam_cutoff": BEAM_SCORE_CUTOFF} if ner_model is not None else {}),
         "code_sha256": {
             path.relative_to(ANNOTATIONS.parents[2]).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
             for folder in ("Parser", "scorer") for path in sorted((ANNOTATIONS.parents[2] / folder).glob("*.py"))
@@ -229,6 +240,7 @@ def evaluate_uploads(
         "catalog_version": CATALOG_VERSION if skill_catalog is None else "custom-catalog",
         "micro_detection": metrics(*counts),
         "micro_roles": metrics(*role_counts),
+        "micro_requirements": metrics(*requirement_counts),
         "macro_document_recall": sum(all_recalls) / len(all_recalls) if all_recalls else None,
         "documents": documents,
         "recall_target_on_uploaded_data": counts[0] / (counts[0] + counts[2]) >= 0.6
