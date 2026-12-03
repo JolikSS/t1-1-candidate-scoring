@@ -12,6 +12,7 @@ from fastapi import HTTPException
 from api.config import get_settings
 from Parser.resume_parser import ResumeParseError, extract_resume_text, parse_resume_bytes, parse_resume_text
 from Parser.vacancy_input import extract_vacancy_text
+from Parser.vacancy_ner import load_vacancy_skill_model
 from Parser.vacancy_parser import SKILL_CATALOG, VacancyParseError, parse_vacancy_bytes
 
 
@@ -106,13 +107,16 @@ def import_vacancies(db, documents, errors, *, parser=parse_vacancy_bytes, skip_
             continue
         try:
             text = extract_vacancy_text("vacancy." + kind, content)
-            if len(text.encode("utf-8")) > get_settings().max_text_bytes:
+            settings = get_settings()
+            if len(text.encode("utf-8")) > settings.max_text_bytes:
                 raise VacancyParseError("Извлечённый текст превышает допустимый размер.")
-            parsed = (
-                parser("vacancy.txt", text.encode("utf-8"))
-                if parser is parse_vacancy_bytes
-                else parser("vacancy." + kind, content)
-            )
+            if parser is not parse_vacancy_bytes:
+                parsed = parser("vacancy." + kind, content)
+            elif settings.vacancy_ner_model_dir is None:
+                parsed = parser("vacancy.txt", text.encode("utf-8"))
+            else:
+                model = load_vacancy_skill_model(settings.vacancy_ner_model_dir)
+                parsed = parser("vacancy.txt", text.encode("utf-8"), ner_model=model)
             if len(BSON.encode(parsed.parse_details)) > 8 * 1024 * 1024:
                 raise VacancyParseError("Разобранный документ слишком большой.")
         except (VacancyParseError, ResumeParseError) as exc:

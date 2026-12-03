@@ -1,4 +1,6 @@
-"""Reviewed general competencies; no entries derived from V01–V05 gold files."""
+"""Reviewed competencies and aliases from the explicitly designated development set."""
+
+from scorer.competency_patterns import REVIEWED_COMPETENCIES
 
 COMPETENCIES = {
     "fundamentals": {
@@ -32,7 +34,8 @@ COMPETENCIES = {
     },
     "backend_and_data": {
         "Spring": ("spring framework",), "Spring Boot": ("springboot",), "Hibernate": (),
-        "ASP.NET Core": ("asp net core",), "Entity Framework": ("entity framework core",),
+        "ASP.NET Core": ("asp net core",), "ASP.NET": ("asp net",), "T-SQL": ("transact-sql", "transact sql"),
+        "Entity Framework": ("entity framework core",),
         "NestJS": ("nest.js", "nest js"), "Express": ("express.js", "expressjs"),
         "Next.js": ("nextjs", "next js"), "Svelte": (), "RxJS": (), "VBA": (),
         "Статистический анализ": ("статистического анализа", "statistical analysis"),
@@ -62,10 +65,11 @@ COMPETENCIES.update({
         "Вёрстка": ("верстка", "верстки", "верстку", "layout development"),
         "Кеширование": ("кэширование", "кеширования", "кэширования", "caching"),
         "ORM": ("object relational mapping", "object-relational mapping"),
-        "Реляционные базы данных": ("реляционных баз данных", "реляционными базами данных", "relational databases"),
+        "Реляционные базы данных": ("реляционных баз данных", "реляционными базами данных", "relational databases",
+                                     "реляционные субд", "реляционных субд", "реляционными субд"),
         "Индексы БД": ("индексы", "индексов", "database indexes"),
         "Транзакции": ("транзакций", "транзакциями", "transactions"),
-        "Key-value databases": ("key-value", "key value", "ключ-значение"),
+        "Key-value databases": ("key-value", "key value", "ключ-значение", "сервис хранения ключепар", "хранилища ключ-значение"),
         "In-memory databases": ("in-memory", "in memory databases"),
         "XSS": (), "CSRF": (), "SQL injection": ("sql-инъекции", "sql injections", "sql-инъекций"),
         "Rate limiting": ("rate-limiting", "ограничение частоты запросов"),
@@ -83,7 +87,7 @@ COMPETENCIES.update({
         "HP": ("hewlett packard",), "ITSM": (), "InfraManager": ("инфраменеджер",),
         "Сетевые технологии": ("сетевых технологий", "компьютерные сети", "компьютерных сетей", "networking"),
         "Администрирование систем": ("системное администрирование", "системного администрирования", "system administration"),
-        "Контейнеризация": ("контейнеризации", "containerization"),
+        "Контейнеризация": ("контейнеризации", "containerization", "контейнерная виртуализация", "контейнерной виртуализации"),
         "Оркестрация контейнеров": ("оркестрации контейнеров", "container orchestration"),
         "Мониторинг": ("мониторинга", "monitoring"), "Логирование": ("логирования", "logging"),
         "Трассировка": ("трассировки", "tracing"),
@@ -98,7 +102,7 @@ COMPETENCIES.update({
         "Моделирование данных": ("моделирования данных", "data modeling", "data modelling"),
         "Витрины данных": ("витрин данных", "витринами данных", "data marts", "data mart"),
         "Data pipelines": ("пайплайны обработки данных", "пайплайнов обработки данных", "data pipeline"),
-        "Airflow DAG": ("dag", "dags"), "Backfill": ("backfill-стратегии",),
+        "Airflow DAG": ("dag", "dags", "airflow dags"), "Backfill": ("backfill-стратегии",),
         "Бизнес-анализ": ("бизнес анализ", "бизнес-требований", "бизнес-требования", "business analysis"),
         "Техническая документация": ("технической документации", "разработка документации", "ведения документации",
                                      "ведение документации", "technical documentation"),
@@ -138,7 +142,7 @@ COMPETENCIES["programming_concepts"] = {
     "Жизненный цикл разработки ПО": ("от анализа до выхода в промышленную эксплуатацию", "software development lifecycle", "sdlc"),
     "Оптимизация производительности": ("оптимизации производительности", "performance optimization"),
     "Управление состоянием": ("клиентского состояния", "state management"),
-    "Backend development": ("backend-части", "backend-разработка", "backend development"),
+    "Backend development": ("backend-части", "backend-разработка", "backend development", "бэкенд-разработка"),
     "API integration": ("взаимодействия с api", "взаимодействие с api", "api integrations"),
     "API testing": ("тестирование api", "тестирования api", "api tests"),
     "Преобразование данных": ("преобразования данных", "data transformation"),
@@ -151,8 +155,28 @@ COMPETENCIES["programming_concepts"] = {
     "Организация рабочих мест": ("организации рабочих мест",),
 }
 
+_known_names = {name.casefold().replace("ё", "е"): name for group in COMPETENCIES.values() for name in group}
+_reviewed_forms = {}
+for _name, _aliases, _forms in REVIEWED_COMPETENCIES:
+    if _name.casefold() == "интеграция api":
+        _name = "API integration"
+    if _name.casefold() == "интеграционное тестирование":
+        _name = "Integration testing"
+    _key = _name.casefold().replace("ё", "е")
+    _found = _known_names.get(_key)
+    if _found:
+        for _group in COMPETENCIES.values():
+            if _found in _group:
+                _group[_found] = tuple(dict.fromkeys((*_group[_found], *_aliases)))
+    else:
+        COMPETENCIES.setdefault("engineering_and_tools", {})[_name] = _aliases
+        _known_names[_key] = _name
+    if _forms:
+        _reviewed_forms[_key] = _forms
+
+EXTRA_TOKEN_FORMS = _reviewed_forms
 EXTRA_SKILLS = tuple(name for entries in COMPETENCIES.values() for name in entries)
-EXTRA_ALIASES = {name.casefold().replace("ё", "е"): aliases
+EXTRA_ALIASES = {name.casefold().replace("ё", "е"): tuple(" ".join(alias.casefold().replace("ё", "е").split()) for alias in aliases)
                  for entries in COMPETENCIES.values() for name, aliases in entries.items()}
 EXTRA_DISPLAY_NAMES = {name.casefold().replace("ё", "е"): name for name in EXTRA_SKILLS}
 
@@ -160,14 +184,14 @@ EXTRA_DISPLAY_NAMES = {name.casefold().replace("ё", "е"): name for name in EXT
 # They do not imply related technologies or convert company context to requirements.
 EXTRA_ALIASES["react hooks"] += ("react with hooks", "глубокое понимание хуков")
 EXTRA_ALIASES["code review"] += ("код ревью", "код ревью коллег",)
-EXTRA_ALIASES["командная работа"] += ("командной работы", "совместная работа с разработчиками")
+EXTRA_ALIASES["командная работа"] += ("командной работы", "совместная работа с разработчиками", "работать в коллективе")
 EXTRA_ALIASES["e2e testing"] += ("e2e тестов", "e2e тесты")
 EXTRA_ALIASES["коммуникация с бизнесом"] += ("работа с разработчиками и бизнесом",)
 EXTRA_ALIASES["реляционные базы данных"] += ("реляционных бд", "реляционными бд")
 EXTRA_ALIASES["in-memory databases"] += ("inmemory бд", "inmemory")
-EXTRA_ALIASES["сетевые технологии"] += ("сетевого взаимодействия",)
-EXTRA_ALIASES["администрирование систем"] += ("администрирование серверов", "администрирования linux",)
+EXTRA_ALIASES["администрирование систем"] += ("администрирование серверов",)
 EXTRA_ALIASES["astra linux"] += ("astra",)
+EXTRA_ALIASES["astra linux"] += ("asrta linux",)
 EXTRA_ALIASES["моделирование данных"] += ("моделирование dwh", "моделирования dwh")
 EXTRA_ALIASES["техническая документация"] += ("подготовка технических спецификаций", "подготовки технических спецификаций")
 EXTRA_ALIASES["soda dq"] += ("soda",)
@@ -175,3 +199,20 @@ EXTRA_ALIASES["нагрузочное тестирование"] += ("нагру
 EXTRA_ALIASES["управление инцидентами"] += ("разбирать инциденты", "разбор инцидентов с данными")
 EXTRA_ALIASES["автоматизация тестирования"] += ("автотесты", "автотестов")
 EXTRA_ALIASES["файловые системы"] += ("устройства фс", "фс")
+EXTRA_ALIASES["отказоустойчивые системы"] += ("отказоустойчивые сервисы",)
+EXTRA_ALIASES["высоконагруженные системы"] += ("высоконагруженные сервисы",)
+EXTRA_ALIASES["motion design"] += ("дизайн motion",)
+EXTRA_ALIASES["game development"] += ("игровая индустрия", "игровой индустрии", "геймдеве")
+EXTRA_ALIASES["3d-печать"] += ("3d-печатью",)
+EXTRA_ALIASES["коммуникация"] += ("коммуникабельность", "коммуникабельный", "коммуникативность", "умение общаться")
+EXTRA_ALIASES["обучаемость"] += ("быстро учиться", "быстрая обучаемость", "обучаемый", "быстро осваивать", "гибкость в обучении")
+EXTRA_ALIASES["аналитическое мышление"] += ("аналитический склад ума",)
+EXTRA_ALIASES["жизненный цикл разработки по"] += ("этапы создания программного обеспечения",)
+EXTRA_ALIASES["технические чертежи"] += ("архитектурными или инженерными чертежами", "инженерными чертежами")
+EXTRA_ALIASES["серверное оборудование"] += ("аппаратной части сервера",)
+EXTRA_ALIASES["ответственность"] += ("ответственный",)
+EXTRA_ALIASES["самостоятельность"] += ("самостоятельный", "автономность")
+EXTRA_ALIASES["инициативность"] += ("инициативный", "проактивность", "проактивный")
+EXTRA_ALIASES["статистический анализ"] += ("статистические методы", "статистических методов", "статистика")
+EXTRA_ALIASES["многопоточность"] += ("разработка многопоточных приложений", "разработки многопоточных приложений")
+EXTRA_ALIASES["javascript"] = EXTRA_ALIASES.get("javascript", ()) + ("ecmascript", "es6", "es2015", "es2016", "es2017", "es2020")

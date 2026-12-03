@@ -6,7 +6,9 @@ import zipfile
 
 import streamlit as st
 
+from api.config import get_settings
 from Parser.skill_evaluation import evaluate_uploads, reference_rows, uploaded_files
+from Parser.vacancy_ner import load_vacancy_skill_model
 
 
 def render_skill_evaluation():
@@ -22,6 +24,19 @@ def render_skill_evaluation():
         "Документы: PDF, TXT или ZIP", type=["pdf", "txt", "zip"], accept_multiple_files=True, key="skill_documents"
     )
     backend = st.selectbox("Способ извлечения", ["regex", "spacy"], key="skill_backend")
+    model_path = get_settings().vacancy_ner_model_dir
+    use_model = model_path is not None and st.checkbox(
+        "Добавить находки обученной модели spaCy для вакансий", key="skill_use_ner",
+    )
+    discover_unknown = st.checkbox(
+        "Находить новые названия технологий в требованиях вакансий", value=True, key="skill_discover_unknown",
+        help="Расширяет поиск за пределы словаря. Может повысить recall и добавить лишние навыки; сравнивайте precision.",
+    )
+    discover_phrases = st.checkbox(
+        "Расширенный поиск русских профессиональных выражений", value=False,
+        disabled=not discover_unknown, key="skill_discover_phrases",
+        help="Экспериментальный режим: выше recall, но больше лишних навыков. Кандидаты сохраняются с источником unregistered_phrase.",
+    ) and discover_unknown
     array_kind = st.radio(
         "Если JSON — простой массив названий навыков",
         ["vacancy", "resume"],
@@ -50,7 +65,9 @@ def render_skill_evaluation():
             use_container_width=True,
             key="skill_gold_editor",
         )
-        digest = hashlib.sha256(json.dumps([edited, backend], sort_keys=True).encode())
+        model = load_vacancy_skill_model(model_path) if use_model else None
+        revision = model.revision if model is not None else None
+        digest = hashlib.sha256(json.dumps([edited, backend, discover_unknown, discover_phrases, revision], sort_keys=True).encode())
         for file in [*gold, *documents]:
             digest.update(file.name.encode())
             digest.update(hashlib.sha256(file.getvalue()).digest())
@@ -60,7 +77,10 @@ def render_skill_evaluation():
         if st.button("Рассчитать recall и precision", disabled=not documents, type="primary"):
             with st.spinner("Проверяю навыки…"):
                 result = evaluate_uploads(
-                    refs, edited, uploaded_files([(f.name, f.getvalue()) for f in documents]), backend=backend
+                    refs, edited, uploaded_files([(f.name, f.getvalue()) for f in documents]), backend=backend,
+                    discover_unknown=discover_unknown,
+                    discover_phrases=discover_phrases,
+                    ner_model=model,
                 )
             st.session_state["skill_evaluation_result"] = result
             st.session_state["skill_evaluation_signature"] = signature
@@ -71,6 +91,13 @@ def render_skill_evaluation():
             left.metric("Recall", f"{values['recall']:.3f}" if values["recall"] is not None else "—")
             right.metric("Precision", f"{values['precision']:.3f}" if values["precision"] is not None else "—")
             last.metric("Пропущено навыков", values["fn"])
+            typed = result["micro_requirements"]
+            if typed["recall"] is not None:
+                precision = f"{typed['precision']:.3f}" if typed["precision"] is not None else "—"
+                st.caption(
+                    f"Обязательные и желательные требования с учётом категории. "
+                    f"Recall {typed['recall']:.3f}. Precision {precision}."
+                )
             st.dataframe(
                 [
                     {

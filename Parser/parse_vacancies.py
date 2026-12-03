@@ -10,13 +10,15 @@ import zipfile
 from pathlib import Path
 
 from Parser.vacancy_input import MAX_FILE_BYTES, VacancyParseError, extract_vacancy_text
+from Parser.vacancy_ner import VacancySkillModel, load_vacancy_skill_model
 from Parser.vacancy_parser import PARSER_VERSION, SKILL_CATALOG, parse_vacancy_text
 
 MAX_BATCH_BYTES = 100 * 1024 * 1024
 MAX_DOCUMENTS = 200
 
 
-def parse_path(source: Path, skill_catalog: list[str] | None = None, *, skill_backend: str = "regex") -> dict:
+def parse_path(source: Path, skill_catalog: list[str] | None = None, *, skill_backend: str = "regex",
+               ner_model: VacancySkillModel | None = None) -> dict:
     """Isolate document errors; never extract archive paths to the filesystem."""
     results, errors, duplicates = [], [], []
     seen = set()
@@ -41,7 +43,7 @@ def parse_path(source: Path, skill_catalog: list[str] | None = None, *, skill_ba
             return
         try:
             text = extract_vacancy_text(name, content)
-            parsed = parse_vacancy_text(text, skill_catalog, skill_backend=skill_backend)
+            parsed = parse_vacancy_text(text, skill_catalog, skill_backend=skill_backend, ner_model=ner_model)
         except VacancyParseError as exc:
             error(name, exc)
             return
@@ -101,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-o", "--output", type=Path, default=Path("parsed_vacancies.json"))
     parser.add_argument("--skills", type=Path, help="JSON-массив дополнительных навыков для общего каталога")
     parser.add_argument("--skill-backend", choices=("regex", "spacy"), default="regex")
+    parser.add_argument("--ner-model", type=Path, help="Каталог обученной модели навыков spaCy")
     args = parser.parse_args(argv)
     try:
         catalog = None
@@ -111,7 +114,8 @@ def main(argv: list[str] | None = None) -> int:
             catalog = list(dict.fromkeys([*SKILL_CATALOG, *(x.strip() for x in extra)]))
         if args.input.is_file() and args.input.resolve() == args.output.resolve():
             raise VacancyParseError("Выходной JSON не должен заменять входной файл.")
-        report = parse_path(args.input, catalog, skill_backend=args.skill_backend)
+        model = load_vacancy_skill_model(args.ner_model) if args.ner_model else None
+        report = parse_path(args.input, catalog, skill_backend=args.skill_backend, ner_model=model)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         from tempfile import NamedTemporaryFile
 

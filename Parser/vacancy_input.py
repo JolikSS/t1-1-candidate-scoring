@@ -17,6 +17,8 @@ PRINT_HEADER = re.compile(r"^\d{1,2}[./]\d{1,2}[./]\d{2,4},?\s+\d{1,2}:\d{2}\s+.
 PRINT_FOOTER = re.compile(r"^https?://\S+\s+\d+\s*/\s*\d+\s*$", re.I)
 RELATED = re.compile(r"^(?:похожие вакансии|другие вакансии(?: компании)?|смотрите также|similar jobs|related jobs)\s*[:：]?$", re.I)
 COOKIE = re.compile(r"^(?:мы используем cookies.*|вас\.\s*подробнее(?:\s+понятно)?|понятно)$", re.I)
+_CYRILLIC_TYPO = re.compile(r"(?<!\w)[а-яё]*[abcehkmoptxy][а-яё]*(?!\w)", re.I)
+_CYRILLIC_LOOKALIKES = str.maketrans("abcehkmoptxyABCEHKMOPTXY", "авсенкмортхуАВСЕНКМОРТХУ")
 
 
 class VacancyParseError(ValueError):
@@ -80,5 +82,9 @@ def clean_vacancy_lines(text: str) -> list[str]:
             break
         if not line or PRINT_HEADER.match(line) or PRINT_FOOTER.fullmatch(line) or COOKIE.fullmatch(line):
             continue
-        lines.append(line)
+        # A PDF can substitute one Latin lookalike in a Cyrillic word.
+        lines.append(_CYRILLIC_TYPO.sub(
+            lambda match: match.group().translate(_CYRILLIC_LOOKALIKES) if len(match.group()) >= 4 else match.group(),
+            line,
+        ))
     return lines
