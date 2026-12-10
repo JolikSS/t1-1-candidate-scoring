@@ -46,7 +46,22 @@ def _render_history(vacancy, signature):
             with st.spinner("Открываю запуск…"):
                 payload = api_client.get_run(chosen["run_id"])
             if payload is not None:
+                payload.setdefault("vacancy_title", vacancy["title"])
                 st.session_state["run"] = {"payload": payload, "signature": signature}
+
+
+def _render_vacancy_description(vacancy):
+    description = (vacancy.get("description") or "").strip()
+    if not description:
+        sections = ((vacancy.get(field) or "").strip() for field in ("responsibilities", "requirements"))
+        description = "\n\n".join(filter(None, sections))
+
+    st.markdown("**Описание вакансии**")
+    if description:
+        with st.container(height=200 if len(description) > 600 else "content", border=True):
+            st.text(description, width="stretch")
+    else:
+        st.caption("Описание вакансии отсутствует.")
 
 
 def render_upload():
@@ -78,6 +93,8 @@ def render_upload():
         if vacancies:
             selected = st.selectbox("Выберите вакансию", vacancies, index=None,
                 placeholder="Выберите вакансию", format_func=lambda v: f"{v['title']} · {v['id'][-6:]}")
+            if selected is not None:
+                _render_vacancy_description(selected)
     with right:
         resumes_zip = st.file_uploader("Резюме", type=["zip"], key="resumes_zip",
                                        help="ZIP-архив с PDF-файлами резюме. Без архива считаются все сохранённые резюме.")

@@ -1,5 +1,6 @@
 """Все запросы UI к backend API."""
 import os
+from urllib.parse import quote
 
 import requests
 import streamlit as st
@@ -42,11 +43,11 @@ def _report(exc, action):
         st.error(f"{action}: {detail or exc}")
 
 
-def _request(method, path, action, timeout=30, **kwargs):
+def _request(method, path, action, timeout=30, *, as_text=False, **kwargs):
     try:
         response = requests.request(method, f"{API_URL}{path}", timeout=timeout, **kwargs)
         response.raise_for_status()
-        return response.json()
+        return response.text if as_text else response.json()
     except requests.RequestException as exc:
         _report(exc, action)
         return None
@@ -77,6 +78,11 @@ def upload_vacancies(archive):
 def upload_resumes(archive):
     return _request("POST", "/resumes/upload", "Не удалось обработать архив резюме",
                     timeout=1800, files=_archive_files(archive))
+
+
+def get_resume_text(resume_id):
+    path = f"/resumes/{quote(resume_id, safe='')}/text"
+    return _request("GET", path, "Не удалось загрузить резюме", timeout=10, as_text=True)
 
 
 def create_run(vacancy_id, resume_ids=None):
