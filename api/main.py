@@ -23,7 +23,8 @@ from db.graph_store import GraphStore
 from db.mongo_store import MongoStore
 from Parser.resume_parser import parse_resume_bytes
 from Parser.vacancy_parser import SKILL_CATALOG, parse_vacancy_bytes
-from scorer.ranking import RANKING_VERSION, build_candidate_metrics
+from scorer.ranking import RANKING_VERSION
+from scorer.scorer import pure_results
 from scorer.skill_matching import canonical_skill_key
 from scorer.text_similarity import calculate_corpus_similarities
 
@@ -292,26 +293,29 @@ def _score_resumes(vacancy_title, vacancy_description, required_skills, vacancy_
             raise HTTPException(status_code=422, detail={"message": detail, "errors": errors})
         try:
             similarities = calculate_corpus_similarities(candidates, vacancy, corpus_resumes, db.list_vacancies())
-            metrics = build_candidate_metrics(candidates, similarities)
+            results = pure_results(candidates, similarities, vacancy)
             run_id = str(uuid.uuid4())
-            if graph_db is not None:
-                results = graph_db.rank(run_id, vacancy, candidates, metrics)
-            else:
-                from scorer.benchmark import analyze_skills
-                from scorer.ranking import rank_result_rows
-
-                results = rank_result_rows(
-                    [
-                        {**metric, **analyze_skills(resume["skills"], required), "ranking_version": RANKING_VERSION}
-                        for resume, metric in zip(candidates, metrics)
-                    ]
-                )
         except Exception as exc:
             LOGGER.error("Scoring failed: %s", type(exc).__name__)
             raise HTTPException(status_code=503, detail="Не удалось рассчитать TF-IDF или получить рейтинг.") from exc
         if len(results) != len(candidates):
             raise HTTPException(status_code=503, detail="Получен неполный рейтинг.")
         db.save_scoring_run(resolved_id, results, run_id=run_id)
+        if graph_db is not None:
+            try:
+                graph_db.record_run(
+                    {
+                        "run_id": run_id,
+                        "vacancy_id": resolved_id,
+                        "vacancy_title": vacancy["title"],
+                        "ranking_version": RANKING_VERSION,
+                        "results": results,
+                    },
+                    vacancy,
+                    candidates,
+                )
+            except Exception as exc:
+                LOGGER.warning("Optional graph mirror failed for run %s: %s", run_id, type(exc).__name__)
         return {
             "vacancy_id": resolved_id,
             "vacancy_title": vacancy["title"],

@@ -75,7 +75,7 @@ class ScoringRequest(StrictModel):
     resume_ids: Annotated[list[Identifier], Field(min_length=1, max_length=500)] | None = None
     coverage_weight: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False, strict=True)
     critical_multiplier: float | None = Field(default=None, gt=1, le=100, allow_inf_nan=False, strict=True)
-    feature_profile: Literal["expressions-v1", "lemmas-ru-en-v2"] = "lemmas-ru-en-v2"
+    feature_profile: Literal["minimal", "expressions-v1", "lemmas-ru-en-v2"] = "minimal"
 
     @field_validator("resume_ids")
     @classmethod
@@ -110,7 +110,7 @@ class CandidateResult(BaseModel):
     candidate: str
     file_number: int
     file_type: str
-    score: float = Field(ge=0, le=100)
+    score: float | None = Field(ge=0, le=100)
     skill_coverage: float | None = Field(default=None, ge=0, le=100)
     text_similarity: float | None = Field(default=None, ge=0, le=100)
     matched_skills: list[str]
@@ -118,6 +118,7 @@ class CandidateResult(BaseModel):
     matched_critical_skills: list[str] = Field(default_factory=list)
     missing_critical_skills: list[str] = Field(default_factory=list)
     ranking_version: str
+    status: Literal["insufficient_text"] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class ScoringRun(BaseModel):
