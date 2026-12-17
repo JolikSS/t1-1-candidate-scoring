@@ -25,8 +25,7 @@ from dotenv import load_dotenv
 from pymongo import MongoClient
 
 from db.graph_store import GraphStore
-from scorer.text_similarity import calculate_corpus_similarities
-from scorer.weighted_ranking import weighted_results
+from scorer.scorer import score_candidates
 from tests.acceptance_cases import CASES
 from tests.pdf_fixture import text_pdf
 from tools.monitor_availability import monitor
@@ -163,7 +162,9 @@ def verify(mongo_uri, batch_size=100, *, neo4j_uri=None, long_pages=10):
             elapsed = time.monotonic() - started
             assert run["resume_count"] == batch_size
             assert elapsed < 1800, "Batch exceeds the 30-minute requirement"
-            assert run["results"] == sorted(run["results"], key=lambda r: (-r["score"], r["resume_id"]))
+            assert run["results"] == sorted(
+                run["results"], key=lambda r: (r["score"] is None, -(r["score"] or 0.0), r["resume_id"])
+            )
             if graph is not None:
                 assert graph.list_results(run["run_id"]) == run["results"], "Neo4j weighted mirror differs from MongoDB"
                 with graph.driver.session() as session:
@@ -188,18 +189,18 @@ def verify(mongo_uri, batch_size=100, *, neo4j_uri=None, long_pages=10):
             resumes = sorted([i["document"] for i in inputs if i["kind"] == "resume"], key=lambda r: r["resume_id"])
             vacancies = [i["document"] for i in inputs if i["kind"] == "vacancy"]
             evaluated_vacancy = next(v for v in vacancies if v["id"] == vacancy["id"])
-            similarities = calculate_corpus_similarities(
-                resumes, evaluated_vacancy, resumes, vacancies, profile=run["parameters"]["feature_profile"]
-            )
-            replay = weighted_results(
+            version, replay = score_candidates(
                 resumes,
-                similarities,
                 evaluated_vacancy,
+                resumes,
+                vacancies,
+                profile=run["parameters"]["feature_profile"],
                 coverage_weight=run["parameters"]["coverage_weight"],
                 critical_multiplier=run["parameters"]["critical_multiplier"],
-                ranking_version=run["ranking_version"],
             )
-            assert replay == run["results"], "Stored inputs do not reproduce the ranking"
+            assert version == run["ranking_version"] and replay == run["results"], (
+                "Stored inputs do not reproduce the ranking"
+            )
 
             feedback = {"run_id": run["run_id"], "resume_id": identifier, "label": "relevant", "event_id": "retry-id"}
             first = call("POST", "/feedback", 201, json=feedback).json()
