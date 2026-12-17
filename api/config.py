@@ -16,7 +16,7 @@ class Settings(BaseModel):
     max_batch_bytes: int = Field(default=512 * 1024 * 1024, ge=1)
     max_text_bytes: int = Field(default=2 * 1024 * 1024, ge=1, le=2 * 1024 * 1024)
     max_parallel_scores: int = Field(default=1, ge=1, le=32)
-    coverage_weight: float = Field(default=0.7, ge=0, le=1, allow_inf_nan=False)
+    coverage_weight: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
     critical_multiplier: float = Field(default=2.0, gt=1, le=100, allow_inf_nan=False)
     neo4j_enabled: bool = False
     export_json: bool = False

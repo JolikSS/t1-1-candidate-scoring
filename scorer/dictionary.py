@@ -808,21 +808,28 @@ ACTIVITY_VERBS = {
     ),
 }
 
+def extraction_code_hashes():
+    root = Path(__file__).resolve().parents[1]
+    return {
+        name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+        for name in (
+            "scorer/dictionary.py",
+            "scorer/preprocessing.py",
+            "Parser/vacancy_requirements.py",
+            "Parser/vacancy_parser.py",
+            "Parser/vacancy_context.py",
+            "Parser/vacancy_discovery.py",
+            "Parser/vacancy_phrases.py",
+        )
+    }
+
+
 def require_extraction_quality(report, *, backend="expanded_regex", minimum=0.6):
     if report.get("split") != "holdout" or report.get("catalog_version") != CATALOG_VERSION:
         raise ValueError("Нужен контрольный отчёт для текущей версии каталога, а не development.")
-    root = Path(__file__).resolve().parents[1]
-    for name in (
-        "scorer/dictionary.py",
-        "scorer/preprocessing.py",
-        "Parser/vacancy_requirements.py",
-        "Parser/vacancy_parser.py",
-        "Parser/vacancy_context.py",
-        "Parser/vacancy_discovery.py",
-        "Parser/vacancy_phrases.py",
-    ):
-        if not (root / name).is_file() or report.get("code_sha256", {}).get(name) != hashlib.sha256((root / name).read_bytes()).hexdigest():
-            raise ValueError("После контрольной проверки код изменился — нужен новый контрольный отчёт.")
+    hashes = report.get("code_sha256", {})
+    if any(hashes.get(name) != digest for name, digest in extraction_code_hashes().items()):
+        raise ValueError("После контрольной проверки код изменился — нужен новый контрольный отчёт.")
     variant = report.get("variants", {}).get(backend, {})
     if not variant.get("holdout_target_confirmed") or not variant.get("precision_not_lower_than_baseline"):
         raise ValueError("Качество извлечения на независимой выборке ещё не подтверждено.")

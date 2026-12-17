@@ -13,11 +13,13 @@ from fastapi import HTTPException
 
 from api.config import get_settings
 from api.services.documents import skill_catalog
+from scorer.config import MINIMAL_PROFILE
 from scorer.expression_catalog import CATALOG_VERSION
 from scorer.lemmatization import runtime_versions
-from scorer.text_similarity import calculate_corpus_similarities
+from scorer.preprocessing import TFIDF_PREPARATION_VERSION as MINIMAL_TFIDF_PREPARATION_VERSION
+from scorer.scorer import score_candidates
 from scorer.tfidf_features import TFIDF_PREPARATION_VERSION
-from scorer.scorer import RANKING_VERSION, weighted_results
+from scorer.weighted_ranking import DEFAULT_COVERAGE_WEIGHT
 
 LOGGER = logging.getLogger(__name__)
 
@@ -99,18 +101,20 @@ def calculate_run(db, request, graph=None):
         if len(candidates) > get_settings().max_documents:
             raise HTTPException(413, "Превышен лимит кандидатов. Передайте resume_ids меньшего размера.")
         settings = get_settings()
+        profile = request.feature_profile
+        coverage_weight = request.coverage_weight if request.coverage_weight is not None else settings.coverage_weight
+        if coverage_weight is None:
+            coverage_weight = 0.0 if profile == MINIMAL_PROFILE else DEFAULT_COVERAGE_WEIGHT
         parameters = {
-            "coverage_weight": 0.0,  # legacy parameter; cosine is the entire score
+            "coverage_weight": coverage_weight,
             "critical_multiplier": request.critical_multiplier
             if request.critical_multiplier is not None
             else settings.critical_multiplier,
         }
         try:
-            similarities = calculate_corpus_similarities(
-                candidates, vacancy, corpus_resumes, corpus_vacancies, profile=request.feature_profile
+            version, results = score_candidates(
+                candidates, vacancy, corpus_resumes, corpus_vacancies, profile=profile, **parameters
             )
-            version = RANKING_VERSION
-            results = weighted_results(candidates, similarities, vacancy, **parameters, ranking_version=version)
         except Exception as exc:
             LOGGER.error("TF-IDF scoring failed: %s", type(exc).__name__)
             raise HTTPException(503, "Не удалось рассчитать рейтинг.") from exc
@@ -131,8 +135,10 @@ def calculate_run(db, request, graph=None):
                 **parameters,
                 "catalog_version": CATALOG_VERSION,
                 "catalog": catalog,
-                "tfidf_version": TFIDF_PREPARATION_VERSION,
-                "feature_profile": "minimal",
+                "tfidf_version": MINIMAL_TFIDF_PREPARATION_VERSION
+                if profile == MINIMAL_PROFILE
+                else TFIDF_PREPARATION_VERSION,
+                "feature_profile": profile,
                 "runtime_versions": runtime_versions(),
             },
             "corpus": corpus,

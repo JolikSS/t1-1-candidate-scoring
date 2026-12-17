@@ -1,12 +1,19 @@
-# Scorer v7.1 — production
+# Скоринг кандидатов
 
-Single algorithm: word unigrams, TF-IDF (`min_df=1`, `max_df=1.0`, `sublinear_tf=True`, smooth IDF, L2 normalization), cosine similarity × 100. No neural networks in Scorer. Coverage is diagnostic only. The tokenizer and vectorization of v7.1 Final are unchanged. Empty vectors receive a null score and sort last; a vacancy without features is rejected. Legacy imports remain available for Parser compatibility.
+По умолчанию `POST /scoring-runs` использует профиль `minimal`. Он сравнивает
+тексты вакансии и резюме через TF-IDF на основе слов и косинусное сходство на
+шкале от 0 до 100. Резюме без текстовых признаков получают `null` и идут в
+конце списка. Покрытие навыков выводится отдельно.
 
-Production files: `__init__.py`, `config.py`, `dictionary.py`, `preprocessing.py`, `scorer.py`. Evaluation is kept in `tools/`, not in the Scorer package. Existing project tests remain in `tests/`.
+При положительном `coverage_weight` итоговый балл учитывает и покрытие навыков.
+Профили `expressions-v1` и `lemmas-ru-en-v2` сохраняют поддержку прежней обработки
+профессиональных выражений и взвешенного расчёта. У каждого результата
+сохраняется версия алгоритма. Формулы описаны в [документации API](../docs/BACKEND.md#формула-и-версии).
 
-```sh
-python -m tools.scoring_benchmark --development ~/Datasets/benchmark.fit.json --output ~/Datasets/scorer-results.json
-python -m unittest discover -s tests -v
+Команды оценки и проверки на синтетических данных
+
+```bash
+python tools/evaluate_scoring.py docs/examples/benchmark.synthetic.json --profile minimal
+python tools/evaluate_scoring.py docs/examples/benchmark.synthetic.json --calibrate
+python tools/check_backend.py
 ```
-
-The latter includes legacy expectations for removed ranking and feature algorithms; see integration notes. The score is a lexical similarity, not a probability of suitability.

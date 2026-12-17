@@ -14,7 +14,8 @@ import api.main as api
 from api.config import Settings
 from api.services.scoring import scoring_slots
 from db.mongo_store import MongoStore
-from scorer.weighted_ranking import LEMMATIZED_RANKING_VERSION, weighted_results
+from scorer.ranking import PURE_RANKING_VERSION
+from scorer.weighted_ranking import LEMMATIZED_RANKING_VERSION, MINIMAL_WEIGHTED_RANKING_VERSION, weighted_results
 from tests.pdf_fixture import text_pdf
 
 
@@ -59,7 +60,7 @@ class BackendApiTests(unittest.TestCase):
         uploaded = self.upload()
         identifier = uploaded["resumes"][0]["resume_id"]
         run = self.run_score(vacancy)
-        self.assertEqual(run["ranking_version"], LEMMATIZED_RANKING_VERSION)
+        self.assertEqual(run["ranking_version"], PURE_RANKING_VERSION)
         self.assertEqual(run["status"], "completed")
         self.assertEqual(run["results"][0]["skill_coverage"], 100)
         self.assertEqual(self.client.get("/scoring-runs/" + run["run_id"]).json()["results"], run["results"])
@@ -234,7 +235,7 @@ class BackendApiTests(unittest.TestCase):
     def test_failed_scoring_or_snapshot_does_not_publish_history(self):
         vacancy = self.vacancy()
         self.upload()
-        with patch("api.services.scoring.calculate_corpus_similarities", return_value=[]):
+        with patch("scorer.scorer.calculate_corpus_similarities", return_value=[]):
             self.assertEqual(self.client.post("/scoring-runs", json={"vacancy_id": vacancy["id"]}).status_code, 503)
         with patch.object(self.db, "save_inputs", side_effect=AutoReconnect("offline")):
             self.assertEqual(self.client.post("/scoring-runs", json={"vacancy_id": vacancy["id"]}).status_code, 503)
@@ -289,6 +290,24 @@ class BackendApiTests(unittest.TestCase):
         result = self.run_score(vacancy, coverage_weight=1)["results"][0]
         self.assertAlmostEqual(result["skill_coverage"], 100 / 3, places=3)
         self.assertEqual(result["missing_critical_skills"], ["Postgres"])
+
+    def test_explicit_weights_and_profiles_are_applied_and_saved(self):
+        vacancy = self.vacancy()
+        self.upload("Experience\nDeveloped Python services.")
+        pure = self.run_score(vacancy, coverage_weight=0)
+        weighted = self.run_score(vacancy, coverage_weight=1)
+        legacy = self.run_score(vacancy, feature_profile="lemmas-ru-en-v2")
+
+        pure_result, weighted_result = pure["results"][0], weighted["results"][0]
+        self.assertEqual(pure_result["score"], pure_result["text_similarity"])
+        self.assertEqual(weighted_result["score"], weighted_result["skill_coverage"])
+        self.assertNotEqual(pure_result["score"], weighted_result["score"])
+        self.assertEqual(weighted["ranking_version"], MINIMAL_WEIGHTED_RANKING_VERSION)
+        self.assertEqual(weighted["parameters"]["coverage_weight"], 1)
+        self.assertEqual(legacy["ranking_version"], LEMMATIZED_RANKING_VERSION)
+        self.assertEqual(legacy["parameters"]["feature_profile"], "lemmas-ru-en-v2")
+        self.assertNotEqual(legacy["parameters"]["tfidf_version"], pure["parameters"]["tfidf_version"])
+        self.assertEqual(self.client.get("/scoring-runs/" + pure["run_id"]).json(), pure)
 
     def test_missing_resources_and_source_of_legacy_document(self):
         for url in ("/vacancies/missing", "/resumes/missing", "/scoring-runs/missing"):

@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from api.schemas import ScoringRequest
+from scorer.config import MINIMAL_PROFILE
 from scorer.evaluation import BenchmarkDataset, calibrate, dataset_audit, evaluate, metrics, prepared_queries
 from scorer.lemmatization import EXPRESSION_PROFILE, LEMMA_PROFILE, lemma
 from scorer.ranking import public_result
@@ -53,7 +54,7 @@ class LemmatizationTests(unittest.TestCase):
         self.assertLess(calculate_corpus_similarities([resume], vacancy, [resume], [vacancy])[0], 100)
         with self.assertRaises(ValueError):
             ProfessionalAnalyzer((), "invalid")
-        self.assertEqual(ScoringRequest(vacancy_id="v").feature_profile, LEMMA_PROFILE)
+        self.assertEqual(ScoringRequest(vacancy_id="v").feature_profile, MINIMAL_PROFILE)
 
     def test_v2_history_preserves_coverage_and_critical_fields(self):
         row = {
@@ -138,6 +139,14 @@ class EvaluationTests(unittest.TestCase):
         ]
         self.assertEqual(metrics(pairs)["map"], 1)
         self.assertEqual(metrics(list(reversed(pairs))), metrics(pairs))
+
+    def test_unscored_examples_rank_below_zero_and_never_clear_the_threshold(self):
+        pairs = [
+            {"vacancy_id": "v", "resume_id": "a", "label": 1, "score": None},
+            {"vacancy_id": "v", "resume_id": "b", "label": 0, "score": 0},
+        ]
+        report = metrics(pairs, threshold=0, k=1)
+        self.assertEqual((report["false_negative"], report["precision_at_k"], report["roc_auc"]), (1, 0, 0))
 
     def test_corpus_policy_excludes_other_split_texts_by_default(self):
         dataset = self.dataset()
