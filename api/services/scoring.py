@@ -14,10 +14,10 @@ from fastapi import HTTPException
 from api.config import get_settings
 from api.services.documents import skill_catalog
 from scorer.expression_catalog import CATALOG_VERSION
-from scorer.lemmatization import LEMMA_PROFILE, runtime_versions
+from scorer.lemmatization import runtime_versions
 from scorer.text_similarity import calculate_corpus_similarities
 from scorer.tfidf_features import TFIDF_PREPARATION_VERSION
-from scorer.weighted_ranking import LEMMATIZED_RANKING_VERSION, WEIGHTED_RANKING_VERSION, weighted_results
+from scorer.scorer import RANKING_VERSION, weighted_results
 
 LOGGER = logging.getLogger(__name__)
 
@@ -100,9 +100,7 @@ def calculate_run(db, request, graph=None):
             raise HTTPException(413, "Превышен лимит кандидатов. Передайте resume_ids меньшего размера.")
         settings = get_settings()
         parameters = {
-            "coverage_weight": request.coverage_weight
-            if request.coverage_weight is not None
-            else settings.coverage_weight,
+            "coverage_weight": 0.0,  # legacy parameter; cosine is the entire score
             "critical_multiplier": request.critical_multiplier
             if request.critical_multiplier is not None
             else settings.critical_multiplier,
@@ -111,12 +109,10 @@ def calculate_run(db, request, graph=None):
             similarities = calculate_corpus_similarities(
                 candidates, vacancy, corpus_resumes, corpus_vacancies, profile=request.feature_profile
             )
-            version = (
-                LEMMATIZED_RANKING_VERSION if request.feature_profile == LEMMA_PROFILE else WEIGHTED_RANKING_VERSION
-            )
+            version = RANKING_VERSION
             results = weighted_results(candidates, similarities, vacancy, **parameters, ranking_version=version)
         except Exception as exc:
-            LOGGER.error("Weighted scoring failed: %s", type(exc).__name__)
+            LOGGER.error("TF-IDF scoring failed: %s", type(exc).__name__)
             raise HTTPException(503, "Не удалось рассчитать рейтинг.") from exc
         run_id = str(uuid.uuid4())
         inputs = [snapshot("vacancy", v) for v in corpus_vacancies] + [snapshot("resume", r) for r in corpus_resumes]
@@ -136,7 +132,7 @@ def calculate_run(db, request, graph=None):
                 "catalog_version": CATALOG_VERSION,
                 "catalog": catalog,
                 "tfidf_version": TFIDF_PREPARATION_VERSION,
-                "feature_profile": request.feature_profile,
+                "feature_profile": "minimal",
                 "runtime_versions": runtime_versions(),
             },
             "corpus": corpus,
