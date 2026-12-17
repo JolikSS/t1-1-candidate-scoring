@@ -10,6 +10,21 @@ REST API и примеры запросов: [docs/BACKEND.md](docs/BACKEND.md).
 Оценка качества, подбор весов, проверка реального графа и мониторинг:
 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
+## Запуск через Docker Compose
+
+Откройте терминал в корне проекта и запустите Compose.
+
+```bash
+docker compose up --build -d --wait
+```
+
+Интерфейс доступен на http://127.0.0.1:8501, документация API — на
+http://127.0.0.1:8000/docs. Архивы вакансий и резюме можно загрузить через интерфейс.
+`docker compose down` останавливает сервисы, данные MongoDB остаются в томе `mongo_data`.
+
+Чтобы подключить Neo4j, задайте `NEO4J_ENABLED=true` и `NEO4J_PASSWORD` в `.env`,
+затем запустите `docker compose --profile graph up --build -d --wait`.
+
 ## Запуск только бэкенда
 
 Python 3.10+, зависимости из requirements.txt, настройки из .env.example:
