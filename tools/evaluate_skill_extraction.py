@@ -15,6 +15,7 @@ from pathlib import Path
 
 from Parser.vacancy_input import extract_vacancy_text
 from Parser.vacancy_parser import PARSER_VERSION, parse_vacancy_text
+from scorer.dictionary import extraction_code_hashes
 from scorer.expression_catalog import CATALOG_VERSION, DEFAULT_SKILLS
 from scorer.professional_expressions import canonical_skill_key
 
@@ -135,15 +136,8 @@ def compare(path: Path, *, min_recall: float = 0.6, development: Path | None = N
               "baseline_catalog_version": baseline["version"],
               "baseline_note": "Frozen old catalog, current shared parser/context rules; not a historical parser run.",
               "runtime": {"python": platform.python_version(), "spacy": spacy_version}, "variants": {}}
-    root = BASELINE.parents[2]
-    report["code_sha256"] = {
-        name: hashlib.sha256((root / name).read_bytes()).hexdigest()
-        for name in ("Parser/vacancy_parser.py", "Parser/vacancy_requirements.py", "scorer/expression_catalog.py",
-                     "scorer/skill_catalog_extension.py", "scorer/professional_expressions.py",
-                     "scorer/skill_matching.py", "scorer/spacy_skill_matching.py", "tools/evaluate_skill_extraction.py",
-                     "Parser/vacancy_context.py", "Parser/vacancy_discovery.py", "Parser/vacancy_phrases.py",
-                     "scorer/competency_patterns.py", "scorer/lexical_skill_matching.py")
-    }
+    report["code_sha256"] = extraction_code_hashes()
+    report["code_sha256"]["tools/evaluate_skill_extraction.py"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     report["baseline_catalog_sha256"] = hashlib.sha256(BASELINE.read_bytes()).hexdigest()
     report["known_development_manifest_sha256"] = hashlib.sha256(KNOWN_DEVELOPMENT.read_bytes()).hexdigest()
     if development is not None:
