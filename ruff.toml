@@ -4,6 +4,9 @@ line-length = 120
 [lint]
 select = ["E4", "E7", "E9", "F", "I"]
 
+[lint.isort]
+known-first-party = ["scorer"]
+
 [lint.per-file-ignores]
 "tools/verify_backend.py" = ["E402"]
 "tools/verify_pipeline.py" = ["E402"]
