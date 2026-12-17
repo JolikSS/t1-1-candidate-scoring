@@ -1,4 +1,3 @@
-import hashlib
 import importlib.util
 import io
 import json
@@ -13,6 +12,7 @@ from streamlit.testing.v1 import AppTest
 
 from Parser.skill_evaluation import evaluate_uploads, reference_rows, uploaded_files
 from scorer.calibration_gate import require_extraction_quality
+from scorer.dictionary import extraction_code_hashes
 from scorer.expression_catalog import CATALOG_VERSION
 
 
@@ -121,23 +121,10 @@ class SkillUploadTests(unittest.TestCase):
             require_extraction_quality({"split": "holdout", "catalog_version": "outdated"})
 
     def test_calibration_gate_accepts_current_verified_report_and_rejects_changed_code(self):
-        root = Path(__file__).resolve().parents[1]
-        names = (
-            "scorer/expression_catalog.py",
-            "scorer/skill_catalog_extension.py",
-            "scorer/professional_expressions.py",
-            "Parser/vacancy_requirements.py",
-            "Parser/vacancy_parser.py",
-            "Parser/vacancy_context.py",
-            "Parser/vacancy_discovery.py",
-            "Parser/vacancy_phrases.py",
-            "scorer/competency_patterns.py",
-            "scorer/lexical_skill_matching.py",
-        )
         report = {
             "split": "holdout",
             "catalog_version": CATALOG_VERSION,
-            "code_sha256": {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names},
+            "code_sha256": extraction_code_hashes(),
             "variants": {
                 "expanded_regex": {
                     "holdout_target_confirmed": True,
@@ -148,7 +135,7 @@ class SkillUploadTests(unittest.TestCase):
             },
         }
         self.assertEqual(require_extraction_quality(report)["backend"], "expanded_regex")
-        report["code_sha256"][names[0]] = "outdated"
+        report["code_sha256"]["scorer/preprocessing.py"] = "outdated"
         with self.assertRaisesRegex(ValueError, "код изменился"):
             require_extraction_quality(report)
 
