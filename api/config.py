@@ -37,4 +37,24 @@ def get_settings() -> Settings:
         "export_json": "EXPORT_ANONYMIZED_JSON",
         "vacancy_ner_model_dir": "VACANCY_NER_MODEL_DIR",
     }
-    return Settings(**{key: os.environ[name] for key, name in mapping.items() if name in os.environ})
+    raw = {key: os.environ[name] for key, name in mapping.items() if name in os.environ}
+    # Приводим строки из .env к правильным типам перед валидацией Pydantic.
+    typed: dict[str, object] = {}
+    for key, value in raw.items():
+        if key in {"neo4j_enabled", "export_json"}:
+            typed[key] = value.strip().lower() in {"1", "true", "yes", "on"}
+        elif key in {
+            "max_documents",
+            "max_document_bytes",
+            "max_batch_bytes",
+            "max_text_bytes",
+            "max_parallel_scores",
+        }:
+            typed[key] = int(value)
+        elif key in {"coverage_weight", "critical_multiplier"}:
+            typed[key] = float(value)
+        elif key == "vacancy_ner_model_dir":
+            typed[key] = Path(value)
+        else:
+            typed[key] = value
+    return Settings(**typed)
