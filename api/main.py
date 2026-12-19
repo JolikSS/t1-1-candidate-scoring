@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import hashlib
 import uuid
+import time
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -17,12 +19,12 @@ from api.middleware import BodyLimitMiddleware
 from api.routers.backend import router as backend_router
 from api.schemas import VacancyCreate
 from api.services.documents import import_resumes, import_vacancies, unpack
-from api.services.scoring import scoring_slot
+from api.services.scoring import scoring_slot, snapshot
 from db.data_paths import data_root
 from db.graph_store import GraphStore
 from db.mongo_store import MongoStore
 from Parser.resume_parser import parse_resume_bytes
-from Parser.vacancy_parser import SKILL_CATALOG, parse_vacancy_bytes
+from Parser.vacancy_parser import CATALOG_VERSION, SKILL_CATALOG, parse_vacancy_bytes
 from scorer.ranking import RANKING_VERSION, build_candidate_metrics
 from scorer.skill_matching import canonical_skill_key
 from scorer.text_similarity import calculate_corpus_similarities
@@ -117,12 +119,6 @@ def require_store() -> MongoStore:
     if store is None:
         raise HTTPException(status_code=503, detail="MongoDB недоступна. Проверьте подключение к базе данных.")
     return store
-
-
-def require_graph():
-    if graph is None:
-        raise HTTPException(status_code=503, detail="Neo4j недоступна.")
-    return graph
 
 
 def _normalize_skills(skills: list[str]) -> list[str]:
@@ -281,7 +277,6 @@ def _score_resumes(vacancy_title, vacancy_description, required_skills, vacancy_
             _maybe_export(db)
 
         # Compare persisted MongoDB fields, never transient parser output.
-        db.refresh_skills(catalog)
         corpus_resumes = [r for r in db.list_resumes() if not r.get("hidden") and r.get("anonymized_text", "").strip()]
         candidates = corpus_resumes
         if uploaded_only:
@@ -311,7 +306,35 @@ def _score_resumes(vacancy_title, vacancy_description, required_skills, vacancy_
             raise HTTPException(status_code=503, detail="Не удалось рассчитать TF-IDF или получить рейтинг.") from exc
         if len(results) != len(candidates):
             raise HTTPException(status_code=503, detail="Получен неполный рейтинг.")
-        db.save_scoring_run(resolved_id, results, run_id=run_id)
+        # Сохраняем неизменные снимки входов и метаданные расчёта (как в v4).
+        started = time.monotonic()
+        inputs = [snapshot("vacancy", v) for v in db.list_vacancies()] + [
+            snapshot("resume", r) for r in corpus_resumes
+        ]
+        manifest = [{key: item[key] for key in ("kind", "document_id", "sha256")} for item in inputs]
+        corpus_meta = {
+            "policy": "active-corpus-with-current-vacancy-v1",
+            "documents": manifest,
+            "sha256": hashlib.sha256(
+                json.dumps(sorted(manifest, key=lambda r: (r["kind"], r["document_id"])), sort_keys=True).encode()
+            ).hexdigest(),
+        }
+        metadata = {
+            "vacancy_title": vacancy["title"],
+            "ranking_version": RANKING_VERSION,
+            "parameters": {
+                "coverage_weight": 0.0,
+                "critical_multiplier": 2,
+                "catalog_version": CATALOG_VERSION,
+                "catalog": catalog,
+                "tfidf_version": "rules-2.15",
+                "feature_profile": "expressions-v1",
+            },
+            "corpus": corpus_meta,
+            "duration_seconds": round(time.monotonic() - started, 4),
+        }
+        db.save_inputs(run_id, inputs)
+        db.save_scoring_run(resolved_id, results, run_id=run_id, metadata=metadata)
         return {
             "vacancy_id": resolved_id,
             "vacancy_title": vacancy["title"],
