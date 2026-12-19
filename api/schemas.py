@@ -118,7 +118,7 @@ class CandidateResult(BaseModel):
     matched_critical_skills: list[str] = Field(default_factory=list)
     missing_critical_skills: list[str] = Field(default_factory=list)
     ranking_version: str
-    status: Literal["insufficient_text"] | None = Field(default=None, exclude_if=lambda value: value is None)
+    status: Literal["insufficient_text"] | None = None
 
 
 class ScoringRun(BaseModel):
