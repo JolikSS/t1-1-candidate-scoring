@@ -40,7 +40,7 @@ def get_vacancy(vacancy_id: str, db=Depends(database)):
 
 @router.patch("/vacancies/{vacancy_id}", response_model=VacancyDocument, tags=["Vacancies"])
 def update_vacancy(vacancy_id: str, patch: VacancyPatch, db=Depends(database)):
-    saved = get_vacancy(vacancy_id, db)
+    saved = db.get_vacancy(vacancy_id)
     fields = VacancyCreate.model_fields
     values = {key: saved[key] for key in fields if key in saved}
     values.update(patch.model_dump(exclude_unset=True))
@@ -153,7 +153,12 @@ def list_feedback(
 
 
 @router.get("/feedback/export", tags=["Feedback"])
-def export_feedback(offset: PageOffset = 0, limit: PageLimit = 100, include_text: bool = False, db=Depends(database)):
+def export_feedback(
+    offset: PageOffset = 0,
+    limit: PageLimit = 100,
+    include_text: bool = False,
+    db=Depends(database),
+) -> dict[str, Any]:
     return {"items": db.export_feedback(offset, limit, include_text), "offset": offset, "limit": limit}
 
 
