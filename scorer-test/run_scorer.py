@@ -14,10 +14,34 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 
 
-def print_metrics(values):
-    for key in ("precision", "recall", "f1", "roc_auc", "map", "ndcg_at_k", "precision_at_k"):
-        value = values[key]
-        print(f"{key:16} {value:.4f}" if value is not None else f"{key:16} n/a")
+def print_metrics(report):
+    m = report["metrics"]
+    k = m["k"]
+    positives = m["queries"] - m["queries_without_positive_labels"]
+    found = m["true_positive"]
+    total = found + m["false_negative"]
+
+    def row(title, key, description, percent=False):
+        value = m[key]
+        fmt = ".2%" if percent else ".4f"
+        result = format(value, fmt) if value is not None else "—"
+        print(f"{title:<14} {result:>7}  {description}")
+
+    print(f"Проверено сочетаний резюме и вакансий: {m['pairs']}")
+    print(f"Обнаружено подходящих: {found} из {total} ({m['recall']:.2%})\n")
+    row("Precision", "precision", "Доля подходящих среди отобранных", True)
+    row("Recall", "recall", "Доля найденных среди всех подходящих", True)
+    row("F1", "f1", "Баланс точности и полноты", True)
+    row("ROC-AUC", "roc_auc", "Способность различать классы")
+    depth = "первых пяти" if k == 5 else f"топ-{k}"
+    row(f"Precision@{k}", "precision_at_k", f"Точность {depth} результатов", True)
+
+    noun = "вакансии" if positives % 10 == 1 and positives % 100 != 11 else "вакансиям"
+    print(f"\nРанжирование по {positives} {noun} с подходящими резюме\n")
+    row("MAP", "map", "Качество ранжирования резюме")
+    row(f"nDCG@{k}", "ndcg_at_k", f"Качество {depth} позиций")
+    if report["source"] == "synthetic":
+        print("Синтетические данные · проверка работоспособности")
 
 
 def main():
@@ -63,12 +87,9 @@ def main():
         raise ValueError(f"No labels in split {args.split}")
     if {j.label for j in selected} != {0, 1}:
         raise ValueError("Selected split must contain both positive and negative pairs.")
-    print(f"Scorer: {DEFAULT_CONFIG.name}; {dataset.source}; {len(selected)} pairs", flush=True)
-    print("Preparing shared corpus...", flush=True)
     context = prepare_evaluation(dataset, args.split,
                                  extract_resume_skills=args.input_mode == "legacy")
     after_prepare = perf_counter()
-    print("Fitting TF-IDF and calculating cosine similarity...", flush=True)
     fitted = fit_prepared(context[0], config=DEFAULT_CONFIG)
     queries = queries_from_fit(context, fitted)
     after_score = perf_counter()
@@ -117,25 +138,12 @@ def main():
             "labels": {"Good Fit": 1, "No Fit": 0, "Potential Fit": "excluded"},
             "duplicates": "grouped by stripped text, conflicting binary labels excluded",
         }
-        print("JD-Fit EN · train + test · сравнительный замер, без независимой проверки")
     output = args.output.resolve()
     temporary = output.with_name(output.name + ".tmp")
     temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                          encoding="utf-8")
     temporary.replace(output)
-    print_metrics(values)
-    d = report["diagnostics"]
-    print(f"Вакансий с обоими классами: {d['mixed_label_queries']} из {values['queries']}")
-    if values["map"] is not None:
-        print(f"MAP: {values['map']:.4f} | случайный порядок: {d['random_map_positive_queries']:.4f}")
-        print(f"nDCG@{args.k}: {values['ndcg_at_k']:.4f} | случайный порядок: {d['random_ndcg_at_k_positive_queries']:.4f}")
-    print(f"При пороге {args.threshold:g} найдено {values['true_positive']} из "
-          f"{values['true_positive'] + values['false_negative']} положительных пар.")
-    print(f"TP={values['true_positive']} FP={values['false_positive']} "
-          f"FN={values['false_negative']} TN={values['true_negative']}")
-    if dataset.source == "synthetic":
-        print("Synthetic dataset: the results are a functional check, not real-world accuracy.")
-    print(f"Elapsed: {report['elapsed_seconds']} s\nReport: {output}", flush=True)
+    print_metrics(report)
     return 0
 
 
