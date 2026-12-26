@@ -236,3 +236,11 @@ __marimo__/
 /result.json
 /parsed_vacancies.json
 /examples/vacancies.zip
+
+# Scorer benchmark
+scorer-benchmark/scorer-result*.json
+scorer-benchmark/scorer-error.txt
+scorer-benchmark/datasets/
+__pycache__/
+*.pyc
+.venv/
