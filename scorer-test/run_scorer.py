@@ -21,20 +21,19 @@ def print_metrics(report):
     found = m["true_positive"]
     total = found + m["false_negative"]
 
-    def row(title, key, description, percent=False):
+    def row(title, key, description):
         value = m[key]
-        fmt = ".2%" if percent else ".4f"
-        result = format(value, fmt) if value is not None else "—"
+        result = f"{value:.2%}" if value is not None else "—"
         print(f"{title:<14} {result:>7}  {description}")
 
     print(f"Проверено сочетаний резюме и вакансий: {m['pairs']}")
     print(f"Обнаружено подходящих: {found} из {total} ({m['recall']:.2%})\n")
-    row("Precision", "precision", "Доля подходящих среди отобранных", True)
-    row("Recall", "recall", "Доля найденных среди всех подходящих", True)
-    row("F1", "f1", "Баланс точности и полноты", True)
+    row("Precision", "precision", "Доля подходящих среди отобранных")
+    row("Recall", "recall", "Доля найденных среди всех подходящих")
+    row("F1", "f1", "Баланс точности и полноты")
     row("ROC-AUC", "roc_auc", "Способность различать классы")
     depth = "первых пяти" if k == 5 else f"топ-{k}"
-    row(f"Precision@{k}", "precision_at_k", f"Точность {depth} результатов", True)
+    row(f"Precision@{k}", "precision_at_k", f"Точность {depth} результатов")
 
     noun = "вакансии" if positives % 10 == 1 and positives % 100 != 11 else "вакансиям"
     print(f"\nРанжирование по {positives} {noun} с подходящими резюме\n")
