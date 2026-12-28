@@ -39,8 +39,6 @@ def print_metrics(report):
     row(f"Precision@{k}", "precision_at_k", f"Доля подходящих в топ-{k}")
     row("MAP", "map", "Качество ранжирования резюме")
     row(f"nDCG@{k}", "ndcg_at_k", f"Качество {depth} позиций")
-    print(f"\nPrecision@{k} по всем вакансиям ({m['queries']})"
-          f"  {m['precision_at_k_all_queries']:.2%}")
     if report["source"] == "synthetic":
         print("Синтетические данные · проверка работоспособности")
 
