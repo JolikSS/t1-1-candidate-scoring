@@ -33,12 +33,14 @@ def print_metrics(report):
     row("F1", "f1", "Баланс точности и полноты")
     row("ROC-AUC", "roc_auc", "Способность различать классы")
     depth = "первых пяти" if k == 5 else f"топ-{k}"
-    row(f"Precision@{k}", "precision_at_k", f"Точность {depth} результатов")
 
     noun = "вакансии" if positives % 10 == 1 and positives % 100 != 11 else "вакансиям"
     print(f"\nРанжирование по {positives} {noun} с подходящими резюме\n")
+    row(f"Precision@{k}", "precision_at_k", f"Доля подходящих в топ-{k}")
     row("MAP", "map", "Качество ранжирования резюме")
     row(f"nDCG@{k}", "ndcg_at_k", f"Качество {depth} позиций")
+    print(f"\nPrecision@{k} по всем вакансиям ({m['queries']})"
+          f"  {m['precision_at_k_all_queries']:.2%}")
     if report["source"] == "synthetic":
         print("Синтетические данные · проверка работоспособности")
 
@@ -75,7 +77,16 @@ def main():
     from scorer.benchmark import load
     from scorer.config import DEFAULT_CONFIG
     from scorer.evaluation import (dataset_audit, prepare_evaluation, queries_from_fit,
-                                   metrics, diagnostics)
+                                   metrics as engine_metrics, diagnostics)
+
+    def metrics(rows, *, threshold, k):
+        values = engine_metrics(rows, threshold=threshold, k=k)
+        # Older external engines expose only the all-vacancy mean here.
+        if "precision_at_k_all_queries" not in values:
+            values["precision_at_k_all_queries"] = values["precision_at_k"]
+            values["precision_at_k"] = diagnostics(rows, k)["precision_at_k_positive_queries"]
+        return values
+
     from scorer.preprocessing import runtime_versions
     from scorer.scorer import fit_prepared, PURE_RANKING_VERSION
 
